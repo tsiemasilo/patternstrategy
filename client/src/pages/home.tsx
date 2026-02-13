@@ -30,6 +30,22 @@ var float  rangeL   = na
 
 grayCol = color.gray
 
+// Detect new week: if the day of week of this bar is earlier than the previous bar's day of week
+// or there is a large time gap (weekend), reset p0Done
+isNewWeek = false
+if not na(time[1])
+    prevDow = dayofweek(time[1])
+    currDow = dayofweek(time)
+    timeDiff = (time - time[1]) / 60000
+    if currDow < prevDow or timeDiff > 1440
+        isNewWeek := true
+
+if isNewWeek
+    p0Done := false
+    dir    := 0
+    rangeH := na
+    rangeL := na
+
 if is5 and barstate.isconfirmed
 
     if not p0Done
