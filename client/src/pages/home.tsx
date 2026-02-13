@@ -4,6 +4,7 @@ const PINE_SCRIPT = `//@version=6
 indicator("P0 Detection", overlay=true, max_lines_count=500, max_labels_count=500, max_boxes_count=500)
 
 hollowW = input.int(3, "Hollow Width", minval=1, maxval=5)
+trendLen = input.int(10, "P0 Trendline Length (bars)", minval=3, maxval=50)
 
 is5 = timeframe.period == "5"
 
@@ -30,8 +31,6 @@ var float  rangeL   = na
 
 grayCol = color.gray
 
-// Detect new week: if the day of week of this bar is earlier than the previous bar's day of week
-// or there is a large time gap (weekend), reset p0Done
 isNewWeek = false
 if not na(time[1])
     prevDow = dayofweek(time[1])
@@ -59,8 +58,10 @@ if is5 and barstate.isconfirmed
                 else
                     dir := -1
 
-                rangeH := math.max(high[1], high)
-                rangeL := math.min(low[1], low)
+                float topWick = math.max(high[1], high)
+                float botWick = math.min(low[1], low)
+                rangeH := topWick
+                rangeL := botWick
 
                 drawHollow(bar_index - 1, open[1], high[1], low[1], close[1], grayCol)
 
@@ -69,6 +70,10 @@ if is5 and barstate.isconfirmed
                 drawGapBox(bar_index - 1, bar_index + 1, gTop, gBot, grayCol)
 
                 drawHollow(bar_index, open, high, low, close, grayCol)
+
+                // Trendlines from top and bottom wicks of the FVG structure
+                line.new(bar_index - 1, topWick, bar_index + trendLen, topWick, xloc.bar_index, extend.none, grayCol, line.style_solid, 1)
+                line.new(bar_index - 1, botWick, bar_index + trendLen, botWick, xloc.bar_index, extend.none, grayCol, line.style_solid, 1)
 
                 string gapDir = dir == 1 ? "BULL" : "BEAR"
                 if dir == 1
@@ -83,6 +88,10 @@ if is5 and barstate.isconfirmed
                 rangeL := low
 
                 drawHollow(bar_index, open, high, low, close, grayCol)
+
+                // Trendlines from top and bottom wicks of the P0 candle
+                line.new(bar_index, high, bar_index + trendLen, high, xloc.bar_index, extend.none, grayCol, line.style_solid, 1)
+                line.new(bar_index, low, bar_index + trendLen, low, xloc.bar_index, extend.none, grayCol, line.style_solid, 1)
 
                 string normDir = dir == 1 ? "BULL" : "BEAR"
                 if dir == 1
@@ -107,7 +116,7 @@ export default function Home() {
     <div style={{ padding: "20px", fontFamily: "monospace", maxWidth: "900px", margin: "0 auto" }}>
       <h1 style={{ marginBottom: "10px" }} data-testid="text-title">Pine Script Generator</h1>
       <p style={{ marginBottom: "20px", color: "#666" }} data-testid="text-subtitle">
-        P0 Detection - First candle(s) of the week with gap/FVG support.
+        P0 Detection - Hollow gray candles with trendlines from wicks.
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px" }}>
         <button
