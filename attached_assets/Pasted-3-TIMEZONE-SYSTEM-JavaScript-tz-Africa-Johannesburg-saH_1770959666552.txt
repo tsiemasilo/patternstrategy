@@ -1,0 +1,208 @@
+3. TIMEZONE SYSTEM
+JavaScript
+
+tz = "Africa/Johannesburg"
+saH() => hour(time, tz)
+saM() => minute(time, tz)
+saD() => dayofmonth(time, tz)
+saMo() => month(time, tz)
+saY() => year(time, tz)
+saDOW() => dayofweek(time, tz)
+Everything in this indicator is anchored to South African time (SAST — UTC+2). The "Africa/Johannesburg" timezone doesn't observe DST itself, but the script uses it as a fixed reference point. These helper functions extract time components from each bar's timestamp, converted to SA time:
+
+saH() → hour (0–23)
+saM() → minute (0–59)
+saD() → day of month (1–31)
+saMo() → month (1–12)
+saY() → year
+saDOW() → day of week (1=Sunday, 2=Monday, ..., 7=Saturday)
+Why SA time? The trader is likely based in South Africa and wants all session calculations relative to their local clock.
+
+
+4. DST (Daylight Saving Time) Detection
+JavaScript
+
+isDST() =>
+    m = saMo()
+    d = saD()
+    y = saY()
+    mar1 = timestamp(tz, y, 3, 1, 0, 0)
+    nov1 = timestamp(tz, y, 11, 1, 0, 0)
+    dMar1 = dayofweek(mar1, tz)
+    dNov1 = dayofweek(nov1, tz)
+    sun2Mar = (dMar1 == 1 ? 1 : 1 + (8 - dMar1)) + 7
+    sun1Nov = dNov1 == 1 ? 1 : 1 + (8 - dNov1)
+    m > 3 and m < 11 ? true : m == 3 ? d >= sun2Mar : m == 11 ? d <= sun1Nov : false
+This calculates US DST (not South African DST — South Africa doesn't use DST). It determines if the current date falls within US Daylight Saving Time, which runs from:
+
+Start: Second Sunday of March
+End: First Sunday of November
+The calculation step by step:
+
+Get the day-of-week for March 1st of the current year
+Calculate what date the second Sunday of March falls on:
+If March 1 is Sunday (== 1), the first Sunday is the 1st, so second Sunday = 1 + 7 = 8
+Otherwise, first Sunday = 1 + (8 - dayofweek), second Sunday = that + 7
+Similarly find the first Sunday of November
+Then:
+If month is April through October → DST is ON
+If month is March → DST is ON if day ≥ second Sunday
+If month is November → DST is ON if day ≤ first Sunday
+Otherwise (Dec–Feb) → DST is OFF
+Why does this matter? Because London and New York session times, relative to South African time, shift by 1 hour when the US/UK switches DST. The script adjusts session windows accordingly.
+
+5. SESSION DEFINITIONS
+JavaScript
+
+ldnStart = dst ? 9 : 10
+ldnEnd   = dst ? 13 : 14
+nyStart  = dst ? 15 : 16
+nyEnd    = dst ? 19 : 20
+
+curH = saH()
+curM = saM()
+inLDN     = curH >= ldnStart and curH < ldnEnd
+inNY      = curH >= nyStart and curH < nyEnd
+inSession = inLDN or inNY
+is5       = timeframe.period == "5"
+This defines two trading sessions in SA time:
+
+Session	During DST (SA time)	Outside DST (SA time)
+London	09:00–13:00	10:00–14:00
+New York	15:00–19:00	16:00–20:00
+inLDN: true if current bar is within London session
+inNY: true if current bar is within New York session
+inSession: true if in either session
+is5: true only if the chart timeframe is 5 minutes. The entire main logic only runs on 5-minute charts. This is critical — the indicator is designed exclusively for 5-minute timeframes.
+These sessions are defined here but not actively used in Layer 1's pattern logic — they're labeled as "Only for signals later" and displayed in the debug table. They'll likely be used in Layer 2 or higher.
+
+6. WEEKLY RESET SYSTEM
+This is one of the most important sections. The pattern detection resets every week.
+
+6a. Getting Monday's Date
+JavaScript
+
+dow = saDOW()
+cD  = saD()
+cM  = saMo()
+cY  = saY()
+
+getMondayInfo() =>
+    currentDow = saDOW()
+    daysBack = currentDow == 1 ? 6 : currentDow - 2
+    todayTs = timestamp(tz, saY(), saMo(), saD(), 0, 0)
+    mondayTs = todayTs - (daysBack * 86400000)
+    [dayofmonth(mondayTs, tz), month(mondayTs, tz), year(mondayTs, tz)]
+This function figures out what date this week's Monday was:
+
+If today is Sunday (1), Monday was 6 days ago
+If today is Monday (2), Monday was 0 days ago (current day - 2 = 0)
+If today is Tuesday (3), Monday was 1 day ago
+etc.
+It subtracts the appropriate number of days (in milliseconds: 86400000 = 24×60×60×1000) from today's midnight timestamp, then extracts the day/month/year of that Monday.
+
+6b. Detecting New Week
+JavaScript
+
+[monD, monM, monY] = getMondayInfo()
+
+var int lastMonD = 0
+var int lastMonM = 0
+var int lastMonY = 0
+
+isNewWeek = false
+if monD != lastMonD or monM != lastMonM or monY != lastMonY
+    isNewWeek := true
+The script stores the last known Monday's date. When the calculated Monday changes (i.e., a new week begins), isNewWeek becomes true. This triggers a full state reset.
+
+6c. Current Week Validation
+JavaScript
+
+thisMondayTs    = timestamp(tz, monY, monM, monD, 0, 0)
+barDateTs       = timestamp(tz, cY, cM, cD, 0, 0)
+daysSinceMonday = (barDateTs - thisMondayTs) / 86400000
+isCurrWeek      = daysSinceMonday >= 0 and daysSinceMonday <= 5
+isFridayDone    = (dow == 6 and curH >= nyEnd) or dow == 7 or dow == 1
+isCurrWeek: Confirms the bar belongs to the current trading week (Monday through Saturday, 0–5 days from Monday)
+isFridayDone: The trading week is "over" when:
+It's Friday (dow == 6 because Pine's dayofweek uses 1=Sunday) and the NY session has ended
+OR it's Saturday (dow == 7)
+OR it's Sunday (dow == 1)
+6d. Day Name Helper
+JavaScript
+
+getDowName(int d) =>
+    d == 1 ? "SUN" : d == 2 ? "MON" : d == 3 ? "TUE" : d == 4 ? "WED" : d == 5 ? "THU" : d == 6 ? "FRI" : d == 7 ? "SAT" : "?"
+Simply converts Pine Script's day-of-week number to a readable abbreviation.
+
+7. CANDLE & GAP DEFINITIONS
+JavaScript
+
+isBull = close > open
+isBear = close < open
+hasGap = not na(close[1]) and math.abs(open - close[1]) > syminfo.mintick * 10
+isBull: Bullish candle (close above open)
+isBear: Bearish candle (close below open)
+hasGap: A gap exists if the difference between the current bar's open and the previous bar's close is greater than 10 minimum ticks. This filters out insignificant micro-gaps caused by spread or rounding.
+7a. Drawing Functions
+JavaScript
+
+drawHollow(int i, float o, float hi, float lo, float c, color col) =>
+    t = math.max(o, c)
+    b = math.min(o, c)
+    box.new(i, t, i + 1, b, col, hollowW, bgcolor=color.new(color.white, 100))
+    if hi > t
+        line.new(i, t, i, hi, xloc.bar_index, extend.none, col, line.style_solid, hollowW)
+    if lo < b
+        line.new(i, b, i, lo, xloc.bar_index, extend.none, col, line.style_solid, hollowW)
+drawHollow draws a candle as a hollow rectangle (just the border, no fill):
+
+t = top of body (max of open, close)
+b = bottom of body (min of open, close)
+Draws a box from bar index i to i+1, top to bottom, with transparent background (color.white at 100% transparency)
+If the high is above the body top, draws an upper wick (vertical line)
+If the low is below the body bottom, draws a lower wick
+The color parameter determines the outline/wick color (blue for P0, lime for extensions, etc.)
+JavaScript
+
+drawGapBox(int s, int e, float top, float bot, color col) =>
+    box.new(s, top, e, bot, border_color=col, border_width=1, bgcolor=color.new(col, 85))
+drawGapBox draws a semi-transparent rectangle highlighting the gap area between two bars. The background is 85% transparent (15% visible), making it a subtle highlight.
+
+8. STATE VARIABLES
+JavaScript
+
+var int    dir      = 0        // Direction: 1=bullish, -1=bearish, 0=none
+var float  rangeH   = na       // Highest high of the current pattern
+var float  rangeL   = na       // Lowest low of the current pattern
+var float  anchor   = na       // The "lock" price - opposite extreme that shouldn't break
+var int    startBar = na       // Bar index where the pattern started
+var bool   active   = false    // Whether a pattern is currently being tracked
+var string phase    = "WAIT"   // Current phase: "WAIT" or "P1"
+var string info     = ""       // Debug info string
+var int    patID    = 0        // Pattern counter (increments each new pattern)
+
+var int    p11Cnt   = 0        // P1.1 count - how many times the range extended
+var float  p11Level = na       // Current P1.1 level (latest extension price)
+var int    p11Bar   = na       // Bar index of latest P1.1
+
+var bool   gapFound = false    // Whether P0 involved a gap
+
+var string resetInfo = "Never" // Debug: when the last reset occurred
+var string p0Info    = "None"  // Debug: P0 detection info
+var string p0Type    = "—"     // "NORMAL" or "GAP"
+
+var line   lineH    = na       // Horizontal line for range high
+var line   lineL    = na       // Horizontal line for range low
+var label  labelH   = na       // Label for range high
+var label  labelL   = na       // Label for range low
+All use var keyword, meaning they persist across bars (they're only initialized once and retain their values).
+
+Key Concepts:
+dir: The directional bias of the pattern. +1 means looking for bullish continuation, -1 for bearish.
+rangeH / rangeL: The expanding range that the pattern builds. In a bullish pattern, new highs extend rangeH; in bearish, new lows extend rangeL.
+anchor: The "locked" side of the range. In a bullish pattern, the anchor is the LOW of P0 (the range shouldn't break below it). In bearish, the anchor is the HIGH.
+p11Cnt: Tracks how many times "P1.1" has extended. Each new high (in bullish) or new low (in bearish) increments this counter. This seems to track impulse waves or extensions within Phase 1.
+
+
+
