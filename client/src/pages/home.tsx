@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 const PINE_SCRIPT = `//@version=6
-indicator("P0 + P1 Detection", overlay=true, max_lines_count=500, max_labels_count=500, max_boxes_count=500)
+indicator("P0 + Trend Tracking", overlay=true, max_lines_count=500, max_labels_count=500, max_boxes_count=500)
 
 hollowW = input.int(3, "Hollow Width", minval=1, maxval=5)
 trendLen = input.int(10, "Trendline Length (bars)", minval=3, maxval=50)
@@ -24,25 +24,26 @@ drawHollow(int i, float o, float hi, float lo, float c, color col) =>
 drawGapBox(int s, int e, float top, float bot, color col) =>
     box.new(s, top, e, bot, border_color=col, border_width=1, bgcolor=color.new(col, 85))
 
-drawTrendPair(int startBar, float topVal, float botVal, color col) =>
-    line.new(startBar, topVal, startBar + trendLen, topVal, xloc.bar_index, extend.none, col, line.style_solid, 1)
-    line.new(startBar, botVal, startBar + trendLen, botVal, xloc.bar_index, extend.none, col, line.style_solid, 1)
-
 // --- State variables ---
-var int    phase    = 0
-var int    trend    = 0
-var float  p0H      = na
-var float  p0L      = na
-var float  p1H      = na
-var float  p1L      = na
-var bool   p1Mom    = false
-var line   p1LineH  = na
-var line   p1LineL  = na
+var int    phase     = 0
+var int    trend     = 0
+var float  p0H       = na
+var float  p0L       = na
+var float  activeH   = na
+var float  activeL   = na
+var bool   momentum  = false
+var line   lineH     = na
+var line   lineL     = na
+var int    brkCount  = 0
 
 grayCol  = color.gray
 blackCol = color.black
 greenCol = color.green
 redCol   = color.red
+
+updateTrendlines(int fromBar, float h, float l) =>
+    line.new(fromBar, h, fromBar + trendLen, h, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+    line.new(fromBar, l, fromBar + trendLen, l, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
 // --- New week reset ---
 isNewWeek = false
@@ -54,15 +55,16 @@ if not na(time[1])
         isNewWeek := true
 
 if isNewWeek
-    phase   := 0
-    trend   := 0
-    p0H     := na
-    p0L     := na
-    p1H     := na
-    p1L     := na
-    p1Mom   := false
-    p1LineH := na
-    p1LineL := na
+    phase    := 0
+    trend    := 0
+    p0H      := na
+    p0L      := na
+    activeH  := na
+    activeL  := na
+    momentum := false
+    lineH    := na
+    lineL    := na
+    brkCount := 0
 
 if is5 and barstate.isconfirmed
 
@@ -73,13 +75,10 @@ if is5 and barstate.isconfirmed
             if hasGap
                 phase := 1
 
-                if open > close[1]
-                    trend := 0
-                else
-                    trend := 0
-
                 p0H := math.max(high[1], high)
                 p0L := math.min(low[1], low)
+                activeH := p0H
+                activeL := p0L
 
                 drawHollow(bar_index - 1, open[1], high[1], low[1], close[1], grayCol)
 
@@ -88,7 +87,9 @@ if is5 and barstate.isconfirmed
                 drawGapBox(bar_index - 1, bar_index + 1, gTop, gBot, grayCol)
 
                 drawHollow(bar_index, open, high, low, close, grayCol)
-                drawTrendPair(bar_index, p0H, p0L, grayCol)
+
+                lineH := line.new(bar_index, p0H, bar_index + trendLen, p0H, xloc.bar_index, extend.none, grayCol, line.style_solid, 1)
+                lineL := line.new(bar_index, p0L, bar_index + trendLen, p0L, xloc.bar_index, extend.none, grayCol, line.style_solid, 1)
 
                 label.new(bar_index, p0H, "P0 GAP\\nH:" + str.tostring(p0H, "#.#####") + "\\nL:" + str.tostring(p0L, "#.#####"), xloc.bar_index, yloc.price, color.new(grayCol, 10), label.style_label_down, color.white, size.small)
 
@@ -96,120 +97,155 @@ if is5 and barstate.isconfirmed
                 phase := 1
                 p0H := high
                 p0L := low
+                activeH := p0H
+                activeL := p0L
 
                 drawHollow(bar_index, open, high, low, close, grayCol)
-                drawTrendPair(bar_index, p0H, p0L, grayCol)
+
+                lineH := line.new(bar_index, p0H, bar_index + trendLen, p0H, xloc.bar_index, extend.none, grayCol, line.style_solid, 1)
+                lineL := line.new(bar_index, p0L, bar_index + trendLen, p0L, xloc.bar_index, extend.none, grayCol, line.style_solid, 1)
 
                 label.new(bar_index, p0H, "P0\\nH:" + str.tostring(p0H, "#.#####") + "\\nL:" + str.tostring(p0L, "#.#####"), xloc.bar_index, yloc.price, color.new(grayCol, 10), label.style_label_down, color.white, size.small)
 
-    // ==================== PHASE 1 ====================
-    else if phase == 1
+    // ==================== PHASE 1+ (TREND TRACKING) ====================
+    else if phase >= 1
 
-        bool p1Handled = false
+        // --- MOMENTUM CONTINUATION (check first) ---
+        if momentum
 
-        // --- Momentum continuation (must check BEFORE initial break detection) ---
-        if trend == 1 and p1Mom
-            if isBull and high > p1H
-                p1H := high
-                drawHollow(bar_index, open, high, low, close, greenCol)
+            // Bullish momentum: consecutive bull candles making new highs
+            if trend == 1
+                if isBull and high > activeH
+                    activeH := high
+                    drawHollow(bar_index, open, high, low, close, greenCol)
 
-                if not na(p1LineH)
-                    line.delete(p1LineH)
-                if not na(p1LineL)
-                    line.delete(p1LineL)
+                    if not na(lineH)
+                        line.delete(lineH)
+                    if not na(lineL)
+                        line.delete(lineL)
 
-                p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    lineH := line.new(bar_index, activeH, bar_index + trendLen, activeH, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    lineL := line.new(bar_index, activeL, bar_index + trendLen, activeL, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
-                p1Handled := true
-            else
-                p1Mom := false
-                phase := 2
-                p1Handled := true
+                else
+                    momentum := false
 
-        if trend == -1 and p1Mom
-            if isBear and low < p1L
-                p1L := low
-                drawHollow(bar_index, open, high, low, close, redCol)
+            // Bearish momentum: consecutive bear candles making new lows
+            else if trend == -1
+                if isBear and low < activeL
+                    activeL := low
+                    drawHollow(bar_index, open, high, low, close, redCol)
 
-                if not na(p1LineH)
-                    line.delete(p1LineH)
-                if not na(p1LineL)
-                    line.delete(p1LineL)
+                    if not na(lineH)
+                        line.delete(lineH)
+                    if not na(lineL)
+                        line.delete(lineL)
 
-                p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    lineH := line.new(bar_index, activeH, bar_index + trendLen, activeH, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    lineL := line.new(bar_index, activeL, bar_index + trendLen, activeL, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
-                p1Handled := true
-            else
-                p1Mom := false
-                phase := 2
-                p1Handled := true
+                else
+                    momentum := false
 
-        // --- Initial break detection (only if no trend yet) ---
-        if not p1Handled and trend == 0
+        // --- BREAK DETECTION (only when not in active momentum) ---
+        if not momentum
 
-            // --- Bullish break: wick above p0H ---
-            if high > p0H
+            // ===== BULLISH TREND DETECTION / CONTINUATION =====
+            if high > activeH and (trend == 0 or trend == 1)
+
+                brkCount += 1
+                string lbl = brkCount == 1 ? "P1" : "P" + str.tostring(brkCount)
 
                 if isBear
-                    trend  := 1
-                    p1H    := high
-                    p1L    := p0L
-                    p1Mom  := false
+                    // Pullback break: bear candle breaks above active high
+                    trend    := 1
+                    activeH  := high
+                    activeL  := p0L
+                    momentum := false
 
                     drawHollow(bar_index, open, high, low, close, redCol)
 
-                    p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                    p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    if not na(lineH)
+                        line.delete(lineH)
+                    if not na(lineL)
+                        line.delete(lineL)
 
-                    label.new(bar_index, p1H, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
+                    lineH := line.new(bar_index, activeH, bar_index + trendLen, activeH, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    lineL := line.new(bar_index, activeL, bar_index + trendLen, activeL, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
-                    phase := 2
+                    label.new(bar_index, activeH, lbl + " PULL\\nH:" + str.tostring(activeH, "#.#####") + "\\nL:" + str.tostring(activeL, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
 
                 else if isBull
-                    trend  := 1
-                    p1H    := high
-                    p1L    := p0L
-                    p1Mom  := true
+                    // Breakout: bull candle breaks above active high
+                    trend    := 1
+                    activeH  := high
+                    activeL  := p0L
+                    momentum := true
 
                     drawHollow(bar_index, open, high, low, close, greenCol)
 
-                    p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                    p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    if not na(lineH)
+                        line.delete(lineH)
+                    if not na(lineL)
+                        line.delete(lineL)
 
-                    label.new(bar_index, p1H, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                    lineH := line.new(bar_index, activeH, bar_index + trendLen, activeH, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    lineL := line.new(bar_index, activeL, bar_index + trendLen, activeL, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
-            // --- Bearish break: wick below p0L ---
-            else if low < p0L
+                    label.new(bar_index, activeH, lbl + " BRK\\nH:" + str.tostring(activeH, "#.#####") + "\\nL:" + str.tostring(activeL, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+
+            // ===== BEARISH TREND DETECTION / CONTINUATION =====
+            else if low < activeL and (trend == 0 or trend == -1)
+
+                brkCount += 1
+                string lbl = brkCount == 1 ? "P1" : "P" + str.tostring(brkCount)
 
                 if isBull
-                    trend  := -1
-                    p1L    := low
-                    p1H    := p0H
-                    p1Mom  := false
+                    // Pullback break: bull candle breaks below active low
+                    trend    := -1
+                    activeL  := low
+                    activeH  := p0H
+                    momentum := false
 
                     drawHollow(bar_index, open, high, low, close, greenCol)
 
-                    p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                    p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    if not na(lineH)
+                        line.delete(lineH)
+                    if not na(lineL)
+                        line.delete(lineL)
 
-                    label.new(bar_index, p1L, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
+                    lineH := line.new(bar_index, activeH, bar_index + trendLen, activeH, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    lineL := line.new(bar_index, activeL, bar_index + trendLen, activeL, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
-                    phase := 2
+                    label.new(bar_index, activeL, lbl + " PULL\\nH:" + str.tostring(activeH, "#.#####") + "\\nL:" + str.tostring(activeL, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
 
                 else if isBear
-                    trend  := -1
-                    p1L    := low
-                    p1H    := p0H
-                    p1Mom  := true
+                    // Breakout: bear candle breaks below active low
+                    trend    := -1
+                    activeL  := low
+                    activeH  := p0H
+                    momentum := true
 
                     drawHollow(bar_index, open, high, low, close, redCol)
 
-                    p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                    p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    if not na(lineH)
+                        line.delete(lineH)
+                    if not na(lineL)
+                        line.delete(lineL)
 
-                    label.new(bar_index, p1L, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)`;
+                    lineH := line.new(bar_index, activeH, bar_index + trendLen, activeH, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    lineL := line.new(bar_index, activeL, bar_index + trendLen, activeL, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+
+                    label.new(bar_index, activeL, lbl + " BRK\\nH:" + str.tostring(activeH, "#.#####") + "\\nL:" + str.tostring(activeL, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+
+            // ===== PULLBACK WITHIN TREND (price moves against trend but stays within range) =====
+            else if trend == 1 and isBear and low < activeH
+                // Bear candle pulling back in bullish trend
+                drawHollow(bar_index, open, high, low, close, redCol)
+
+            else if trend == -1 and isBull and high > activeL
+                // Bull candle pulling back in bearish trend
+                drawHollow(bar_index, open, high, low, close, greenCol)`;
 
 const SCRIPT_READY = true;
 
@@ -228,7 +264,7 @@ export default function Home() {
     <div style={{ padding: "20px", fontFamily: "monospace", maxWidth: "900px", margin: "0 auto" }}>
       <h1 style={{ marginBottom: "10px" }} data-testid="text-title">Pine Script Generator</h1>
       <p style={{ marginBottom: "20px", color: "#666" }} data-testid="text-subtitle">
-        P0 + P1 Detection - Direction finding with pullback/breakout scenarios.
+        P0 + Trend Tracking - Breakouts, pullbacks, and momentum continuation.
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px" }}>
         <button
