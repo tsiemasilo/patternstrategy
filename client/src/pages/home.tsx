@@ -106,14 +106,15 @@ if is5 and barstate.isconfirmed
                 label.new(bar_index, p0H, "P0\\nH:" + str.tostring(p0H, "#.#####") + "\\nL:" + str.tostring(p0L, "#.#####"), xloc.bar_index, yloc.price, color.new(grayCol, 10), label.style_label_down, color.white, size.small)
 
     // ==================== PHASE 1 ====================
-    else if phase == 1
+    if phase == 1
 
         bool handled = false
 
         // --- Momentum continuation (check first) ---
         if trend == 1 and p1Mom
-            if isBull and high > p1H
-                p1H := high
+            if isBull
+                if high > p1H
+                    p1H := high
                 drawHollow(bar_index, open, high, low, close, greenCol)
 
                 if not na(p1LineH)
@@ -133,11 +134,11 @@ if is5 and barstate.isconfirmed
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
-                handled := true
 
         if not handled and trend == -1 and p1Mom
-            if isBear and low < p1L
-                p1L := low
+            if isBear
+                if low < p1L
+                    p1L := low
                 drawHollow(bar_index, open, high, low, close, redCol)
 
                 if not na(p1LineH)
@@ -157,7 +158,6 @@ if is5 and barstate.isconfirmed
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
-                handled := true
 
         // --- Initial break detection (only if no trend set yet) ---
         if not handled and trend == 0
@@ -225,12 +225,13 @@ if is5 and barstate.isconfirmed
                     p1Lbl   := label.new(bar_index, p1L, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
     // ==================== PHASE 2 ====================
-    else if phase == 2
+    if phase == 2
 
         // --- P2 Momentum continuation (check first) ---
         if trend == 1 and p2Mom
-            if isBull and high > p2H
-                p2H := high
+            if isBull
+                if high > p2H
+                    p2H := high
                 drawHollow(bar_index, open, high, low, close, greenCol)
 
                 if not na(p1LineH)
@@ -247,8 +248,9 @@ if is5 and barstate.isconfirmed
                 p2Mom := false
 
         else if trend == -1 and p2Mom
-            if isBear and low < p2L
-                p2L := low
+            if isBear
+                if low < p2L
+                    p2L := low
                 drawHollow(bar_index, open, high, low, close, redCol)
 
                 if not na(p1LineH)
