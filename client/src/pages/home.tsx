@@ -76,8 +76,95 @@ if isNewWeek
 
 if is5 and barstate.isconfirmed
 
+    // ===== P0 BREAK CHECK: trend reversal during P1/P2 =====
+    bool p0Broke = false
+    if (phase == 1 or phase == 2) and trend != 0
+
+        float activeH = phase == 2 ? p2H : p1H
+        float activeL = phase == 2 ? p2L : p1L
+
+        // Bullish trend, price breaks P0 low -> switch to bearish
+        if trend == 1 and low < p0L
+            p0Broke := true
+
+            trend := -1
+            p1H   := activeH
+            p1L   := low
+            p1MomBar := na
+            p2H   := na
+            p2L   := na
+            p2Mom := false
+            p2MomBar := na
+
+            if not na(p1LineH)
+                line.delete(p1LineH)
+            if not na(p1LineL)
+                line.delete(p1LineL)
+
+            if isBull
+                p1Mom := false
+                drawHollow(bar_index, open, high, low, close, greenCol)
+
+                p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+
+                label.new(bar_index, p1L, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
+
+                p2H   := p1H
+                p2L   := p1L
+                phase := 2
+
+            else if isBear
+                p1Mom := true
+                drawHollow(bar_index, open, high, low, close, redCol)
+
+                p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+
+                phase := 1
+
+        // Bearish trend, price breaks P0 high -> switch to bullish
+        else if trend == -1 and high > p0H
+            p0Broke := true
+
+            trend := 1
+            p1L   := activeL
+            p1H   := high
+            p1MomBar := na
+            p2H   := na
+            p2L   := na
+            p2Mom := false
+            p2MomBar := na
+
+            if not na(p1LineH)
+                line.delete(p1LineH)
+            if not na(p1LineL)
+                line.delete(p1LineL)
+
+            if isBear
+                p1Mom := false
+                drawHollow(bar_index, open, high, low, close, redCol)
+
+                p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+
+                label.new(bar_index, p1H, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
+
+                p2H   := p1H
+                p2L   := p1L
+                phase := 2
+
+            else if isBull
+                p1Mom := true
+                drawHollow(bar_index, open, high, low, close, greenCol)
+
+                p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+
+                phase := 1
+
     // ==================== PHASE 0 ====================
-    if phase == 0
+    if not p0Broke and phase == 0
         if isBull or isBear
 
             if hasGap
@@ -112,7 +199,7 @@ if is5 and barstate.isconfirmed
                 label.new(bar_index, p0H, "P0\\nH:" + str.tostring(p0H, "#.#####") + "\\nL:" + str.tostring(p0L, "#.#####"), xloc.bar_index, yloc.price, color.new(grayCol, 10), label.style_label_down, color.white, size.small)
 
     // ==================== PHASE 1 ====================
-    else if phase == 1
+    else if not p0Broke and phase == 1
 
         bool handled = false
 
@@ -233,7 +320,7 @@ if is5 and barstate.isconfirmed
 
 
     // ==================== PHASE 2 ====================
-    else if phase == 2
+    else if not p0Broke and phase == 2
 
         bool p2Handled = false
 
