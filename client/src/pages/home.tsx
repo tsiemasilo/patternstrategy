@@ -50,8 +50,11 @@ isNewWeek = false
 if not na(time[1])
     prevDow = dayofweek(time[1])
     currDow = dayofweek(time)
-    timeDiff = (time - time[1]) / 60000
-    if currDow < prevDow or timeDiff > 1440
+    if prevDow == dayofweek.friday and (currDow == dayofweek.sunday or currDow == dayofweek.monday)
+        isNewWeek := true
+    else if prevDow == dayofweek.saturday and (currDow == dayofweek.sunday or currDow == dayofweek.monday)
+        isNewWeek := true
+    else if prevDow == dayofweek.sunday and currDow == dayofweek.monday
         isNewWeek := true
 
 if isNewWeek
