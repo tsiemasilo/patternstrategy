@@ -193,13 +193,14 @@ if is5 and barstate.isconfirmed
                     p1H    := high
                     p1L    := p0L
                     p1Mom  := true
+                    p1MomBar := bar_index
 
                     drawHollow(bar_index, open, high, low, close, greenCol)
 
                     p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
-                    label.new(bar_index, p1H, "P1 BRK/HIGH\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                    label.new(bar_index, p1H, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
             // Bearish break: wick below p0L
             else if low < p0L
@@ -226,13 +227,14 @@ if is5 and barstate.isconfirmed
                     p1L    := low
                     p1H    := p0H
                     p1Mom  := true
+                    p1MomBar := bar_index
 
                     drawHollow(bar_index, open, high, low, close, redCol)
 
                     p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
-                    label.new(bar_index, p1L, "P1 BRK/LOW\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                    label.new(bar_index, p1L, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
     // ==================== PHASE 2 ====================
     else if phase == 2
@@ -305,6 +307,7 @@ if is5 and barstate.isconfirmed
                 else if isBull
                     p2H    := high
                     p2Mom  := true
+                    p2MomBar := bar_index
 
                     drawHollow(bar_index, open, high, low, close, greenCol)
 
@@ -316,7 +319,7 @@ if is5 and barstate.isconfirmed
                     p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
-                    label.new(bar_index, p2H, "P2 BRK/HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                    label.new(bar_index, p2H, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
             // ===== Bearish trend: break below active low =====
             else if trend == -1 and low < p2L
@@ -340,6 +343,7 @@ if is5 and barstate.isconfirmed
                 else if isBear
                     p2L    := low
                     p2Mom  := true
+                    p2MomBar := bar_index
 
                     drawHollow(bar_index, open, high, low, close, redCol)
 
@@ -351,7 +355,7 @@ if is5 and barstate.isconfirmed
                     p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
-                    label.new(bar_index, p2L, "P2 BRK/LOW\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                    label.new(bar_index, p2L, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
             // ===== Pullback within trend (price moves against trend) =====
             else if trend == 1 and isBear
