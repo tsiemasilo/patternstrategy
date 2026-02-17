@@ -46,16 +46,7 @@ greenCol = color.green
 redCol   = color.red
 
 // --- New week reset ---
-isNewWeek = false
-if not na(time[1])
-    prevDow = dayofweek(time[1])
-    currDow = dayofweek(time)
-    if prevDow == dayofweek.friday and (currDow == dayofweek.sunday or currDow == dayofweek.monday)
-        isNewWeek := true
-    else if prevDow == dayofweek.saturday and (currDow == dayofweek.sunday or currDow == dayofweek.monday)
-        isNewWeek := true
-    else if prevDow == dayofweek.sunday and currDow == dayofweek.monday
-        isNewWeek := true
+isNewWeek = ta.change(time("W")) != 0
 
 if isNewWeek
     phase    := 0
