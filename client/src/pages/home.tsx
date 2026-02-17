@@ -34,11 +34,13 @@ var float  p1L       = na
 var bool   p1Mom     = false
 var line   p1LineH   = na
 var line   p1LineL   = na
+var int    p1MomBar  = na
 var float  p2H       = na
 var float  p2L       = na
 var bool   p2Mom     = false
 var line   p2LineH   = na
 var line   p2LineL   = na
+var int    p2MomBar  = na
 
 grayCol  = color.gray
 blackCol = color.black
@@ -64,11 +66,13 @@ if isNewWeek
     p1Mom    := false
     p1LineH  := na
     p1LineL  := na
+    p1MomBar := na
     p2H      := na
     p2L      := na
     p2Mom    := false
     p2LineH  := na
     p2LineL  := na
+    p2MomBar := na
 
 if is5 and barstate.isconfirmed
 
@@ -116,6 +120,7 @@ if is5 and barstate.isconfirmed
         if trend == 1 and p1Mom
             if isBull and high > p1H
                 p1H := high
+                p1MomBar := bar_index
                 drawHollow(bar_index, open, high, low, close, greenCol)
 
                 if not na(p1LineH)
@@ -129,6 +134,7 @@ if is5 and barstate.isconfirmed
                 handled := true
             else
                 p1Mom := false
+                label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1H, "P1 MOM\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
@@ -137,6 +143,7 @@ if is5 and barstate.isconfirmed
         if not handled and trend == -1 and p1Mom
             if isBear and low < p1L
                 p1L := low
+                p1MomBar := bar_index
                 drawHollow(bar_index, open, high, low, close, redCol)
 
                 if not na(p1LineH)
@@ -150,6 +157,7 @@ if is5 and barstate.isconfirmed
                 handled := true
             else
                 p1Mom := false
+                label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1L, "P1 MOM\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
@@ -233,6 +241,7 @@ if is5 and barstate.isconfirmed
         if trend == 1 and p2Mom
             if isBull and high > p2H
                 p2H := high
+                p2MomBar := bar_index
                 drawHollow(bar_index, open, high, low, close, greenCol)
 
                 if not na(p1LineH)
@@ -246,10 +255,12 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
+                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2H, "P2 MOM\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
         if not p2Handled and trend == -1 and p2Mom
             if isBear and low < p2L
                 p2L := low
+                p2MomBar := bar_index
                 drawHollow(bar_index, open, high, low, close, redCol)
 
                 if not na(p1LineH)
@@ -263,6 +274,7 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
+                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 MOM\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
         // --- P2 Break detection ---
         if not p2Handled
