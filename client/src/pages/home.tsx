@@ -235,13 +235,13 @@ if is5 and barstate.isconfirmed
                 p2H := high
                 drawHollow(bar_index, open, high, low, close, greenCol)
 
-                if not na(p2LineH)
-                    line.delete(p2LineH)
-                if not na(p2LineL)
-                    line.delete(p2LineL)
+                if not na(p1LineH)
+                    line.delete(p1LineH)
+                if not na(p1LineL)
+                    line.delete(p1LineL)
 
-                p2LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                p2LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
                 p2Handled := true
             else
@@ -252,13 +252,13 @@ if is5 and barstate.isconfirmed
                 p2L := low
                 drawHollow(bar_index, open, high, low, close, redCol)
 
-                if not na(p2LineH)
-                    line.delete(p2LineH)
-                if not na(p2LineL)
-                    line.delete(p2LineL)
+                if not na(p1LineH)
+                    line.delete(p1LineH)
+                if not na(p1LineL)
+                    line.delete(p1LineL)
 
-                p2LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                p2LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
                 p2Handled := true
             else
@@ -276,13 +276,13 @@ if is5 and barstate.isconfirmed
 
                     drawHollow(bar_index, open, high, low, close, redCol)
 
-                    if not na(p2LineH)
-                        line.delete(p2LineH)
-                    if not na(p2LineL)
-                        line.delete(p2LineL)
+                    if not na(p1LineH)
+                        line.delete(p1LineH)
+                    if not na(p1LineL)
+                        line.delete(p1LineL)
 
-                    p2LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                    p2LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
                     label.new(bar_index, p2H, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
 
@@ -292,13 +292,13 @@ if is5 and barstate.isconfirmed
 
                     drawHollow(bar_index, open, high, low, close, greenCol)
 
-                    if not na(p2LineH)
-                        line.delete(p2LineH)
-                    if not na(p2LineL)
-                        line.delete(p2LineL)
+                    if not na(p1LineH)
+                        line.delete(p1LineH)
+                    if not na(p1LineL)
+                        line.delete(p1LineL)
 
-                    p2LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                    p2LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
                     label.new(bar_index, p2H, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
@@ -311,13 +311,13 @@ if is5 and barstate.isconfirmed
 
                     drawHollow(bar_index, open, high, low, close, greenCol)
 
-                    if not na(p2LineH)
-                        line.delete(p2LineH)
-                    if not na(p2LineL)
-                        line.delete(p2LineL)
+                    if not na(p1LineH)
+                        line.delete(p1LineH)
+                    if not na(p1LineL)
+                        line.delete(p1LineL)
 
-                    p2LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                    p2LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
                     label.new(bar_index, p2L, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
 
@@ -327,13 +327,13 @@ if is5 and barstate.isconfirmed
 
                     drawHollow(bar_index, open, high, low, close, redCol)
 
-                    if not na(p2LineH)
-                        line.delete(p2LineH)
-                    if not na(p2LineL)
-                        line.delete(p2LineL)
+                    if not na(p1LineH)
+                        line.delete(p1LineH)
+                    if not na(p1LineL)
+                        line.delete(p1LineL)
 
-                    p2LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                    p2LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
                     label.new(bar_index, p2L, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
