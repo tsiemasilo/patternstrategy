@@ -118,10 +118,10 @@ if is5 and barstate.isconfirmed
 
         // --- Momentum continuation (check first) ---
         if trend == 1 and p1Mom
-            if isBull and high > p1H
+            if high > p1H
                 p1H := high
                 p1MomBar := bar_index
-                drawHollow(bar_index, open, high, low, close, greenCol)
+                drawHollow(bar_index, open, high, low, close, isBull ? greenCol : redCol)
 
                 if not na(p1LineH)
                     line.delete(p1LineH)
@@ -134,17 +134,17 @@ if is5 and barstate.isconfirmed
                 handled := true
             else
                 p1Mom := false
-                label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1H, "P1 MOM\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1H, "P1 HIGH\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
                 handled := true
 
         if not handled and trend == -1 and p1Mom
-            if isBear and low < p1L
+            if low < p1L
                 p1L := low
                 p1MomBar := bar_index
-                drawHollow(bar_index, open, high, low, close, redCol)
+                drawHollow(bar_index, open, high, low, close, isBear ? redCol : greenCol)
 
                 if not na(p1LineH)
                     line.delete(p1LineH)
@@ -157,7 +157,7 @@ if is5 and barstate.isconfirmed
                 handled := true
             else
                 p1Mom := false
-                label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1L, "P1 MOM\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1L, "P1 LOW\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
@@ -239,10 +239,10 @@ if is5 and barstate.isconfirmed
 
         // --- P2 Momentum continuation (check first) ---
         if trend == 1 and p2Mom
-            if isBull and high > p2H
+            if high > p2H
                 p2H := high
                 p2MomBar := bar_index
-                drawHollow(bar_index, open, high, low, close, greenCol)
+                drawHollow(bar_index, open, high, low, close, isBull ? greenCol : redCol)
 
                 if not na(p1LineH)
                     line.delete(p1LineH)
@@ -255,13 +255,13 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
-                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2H, "P2 MOM\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2H, "P2 HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
         if not p2Handled and trend == -1 and p2Mom
-            if isBear and low < p2L
+            if low < p2L
                 p2L := low
                 p2MomBar := bar_index
-                drawHollow(bar_index, open, high, low, close, redCol)
+                drawHollow(bar_index, open, high, low, close, isBear ? redCol : greenCol)
 
                 if not na(p1LineH)
                     line.delete(p1LineH)
@@ -274,7 +274,7 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
-                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 MOM\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 LOW\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
         // --- P2 Break detection ---
         if not p2Handled
