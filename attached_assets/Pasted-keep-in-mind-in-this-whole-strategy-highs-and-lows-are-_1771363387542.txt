@@ -1,0 +1,19 @@
+keep in mind in this whole strategy, highs and lows are only determined through candle wicks, and i will teach you how to draw highs and lows or to determine them
+
+now we can move to phase 1, phase 1 is that we need to find the direction of the market, so if price breaks above the top trendline then we know we are starting in a bullish trend and the opposite is true if price breaks the low trendline we starting on a bearish trend
+
+now when press breaks above the trendline there are different situations that can happen, im going to describe the strategy in a bullish trend, the same is true with bearish trend
+
+so firstly this is a wick strategy, so the high and lows are determined through break of candle wicks ( top candle wicks are the highs and bottom candle wicks are the low ) but i will explain how highs and lows are determined as we go
+
+so for phase 1 - im just going to tell you different scenarios that can happen
+
+price can break above the trendline with a bullish or bearish candle
+lets say price broke above the top trendline with a bear candle, if price breaks above the top trendline and closes with a bear candle then we treat that candle as a pullback and its wick becomes the first high and beginning of strategy1 and the bottom candle of phase 0 the gray candle bottom wick becomes the low, so thats when you can draw a second pair of trendlines the top one has the high and the bottom one as low, you can draw them with black color and also track this pullback by drawing the candle/candles involved in the pullback (in bullish scenario) hollow red
+
+if the trendline broke with a bullish candle then we treat that as a breakout and that candle top wick becomes the high and the phase 0 candle/fvg also becomes the low and you draw the extra two trendlines mentioned you can make them both black continous momentum, you can draw this in hollow green in bullish scenario
+
+in the situation where the top trendline got broken with a bull candle price can make continious closed bull candles that make new highs and highs are only dtermined through candle wicks being broken/higher than the previous candle wick
+any questions or are you ready to print script
+
+i can see on the chart price broke top trendline with bullish candle and made a new high, but i see also a continous bullish candle broke that active high with a bullish close and made that candles wick broke the previous bullish candle wick but the trendline didnt update abd also the green hollow drawing didnt draw
