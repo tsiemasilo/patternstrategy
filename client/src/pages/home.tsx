@@ -342,6 +342,7 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
+                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2H, "P2 HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
                 phase := 3
 
         if not p2Handled and trend == -1 and p2Mom
@@ -361,6 +362,7 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
+                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 LOW\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
                 phase := 3
 
         // --- P2 Break detection ---
