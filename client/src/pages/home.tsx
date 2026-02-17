@@ -34,11 +34,13 @@ var float  p1L       = na
 var bool   p1Mom     = false
 var line   p1LineH   = na
 var line   p1LineL   = na
+var label  p1Lbl     = na
 var float  p2H       = na
 var float  p2L       = na
 var bool   p2Mom     = false
 var line   p2LineH   = na
 var line   p2LineL   = na
+var label  p2Lbl     = na
 
 grayCol  = color.gray
 blackCol = color.black
@@ -58,11 +60,13 @@ if isNewWeek
     p1Mom    := false
     p1LineH  := na
     p1LineL  := na
+    p1Lbl    := na
     p2H      := na
     p2L      := na
     p2Mom    := false
     p2LineH  := na
     p2LineL  := na
+    p2Lbl    := na
 
 if is5 and barstate.isconfirmed
 
@@ -116,9 +120,12 @@ if is5 and barstate.isconfirmed
                     line.delete(p1LineH)
                 if not na(p1LineL)
                     line.delete(p1LineL)
+                if not na(p1Lbl)
+                    label.delete(p1Lbl)
 
                 p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                 p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                p1Lbl   := label.new(bar_index, p1H, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
                 handled := true
             else
@@ -137,9 +144,12 @@ if is5 and barstate.isconfirmed
                     line.delete(p1LineH)
                 if not na(p1LineL)
                     line.delete(p1LineL)
+                if not na(p1Lbl)
+                    label.delete(p1Lbl)
 
                 p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                 p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                p1Lbl   := label.new(bar_index, p1L, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
                 handled := true
             else
@@ -165,8 +175,7 @@ if is5 and barstate.isconfirmed
 
                     p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-
-                    label.new(bar_index, p1H, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
+                    p1Lbl   := label.new(bar_index, p1H, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
 
                     p2H   := p1H
                     p2L   := p1L
@@ -182,8 +191,7 @@ if is5 and barstate.isconfirmed
 
                     p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-
-                    label.new(bar_index, p1H, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                    p1Lbl   := label.new(bar_index, p1H, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
             // Bearish break: wick below p0L
             else if low < p0L
@@ -198,8 +206,7 @@ if is5 and barstate.isconfirmed
 
                     p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-
-                    label.new(bar_index, p1L, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
+                    p1Lbl   := label.new(bar_index, p1L, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
 
                     p2H   := p1H
                     p2L   := p1L
@@ -215,8 +222,7 @@ if is5 and barstate.isconfirmed
 
                     p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-
-                    label.new(bar_index, p1L, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                    p1Lbl   := label.new(bar_index, p1L, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
     // ==================== PHASE 2 ====================
     else if phase == 2
@@ -233,9 +239,12 @@ if is5 and barstate.isconfirmed
                     line.delete(p1LineH)
                 if not na(p1LineL)
                     line.delete(p1LineL)
+                if not na(p2Lbl)
+                    label.delete(p2Lbl)
 
                 p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                 p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                p2Lbl   := label.new(bar_index, p2H, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
                 p2Handled := true
             else
@@ -250,9 +259,12 @@ if is5 and barstate.isconfirmed
                     line.delete(p1LineH)
                 if not na(p1LineL)
                     line.delete(p1LineL)
+                if not na(p2Lbl)
+                    label.delete(p2Lbl)
 
                 p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                 p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                p2Lbl   := label.new(bar_index, p2L, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
                 p2Handled := true
             else
@@ -274,11 +286,12 @@ if is5 and barstate.isconfirmed
                         line.delete(p1LineH)
                     if not na(p1LineL)
                         line.delete(p1LineL)
+                    if not na(p2Lbl)
+                        label.delete(p2Lbl)
 
                     p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-
-                    label.new(bar_index, p2H, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
+                    p2Lbl   := label.new(bar_index, p2H, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
 
                 else if isBull
                     p2H    := high
@@ -290,11 +303,12 @@ if is5 and barstate.isconfirmed
                         line.delete(p1LineH)
                     if not na(p1LineL)
                         line.delete(p1LineL)
+                    if not na(p2Lbl)
+                        label.delete(p2Lbl)
 
                     p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-
-                    label.new(bar_index, p2H, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                    p2Lbl   := label.new(bar_index, p2H, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
             // ===== Bearish trend: break below active low =====
             else if trend == -1 and low < p2L
@@ -309,11 +323,12 @@ if is5 and barstate.isconfirmed
                         line.delete(p1LineH)
                     if not na(p1LineL)
                         line.delete(p1LineL)
+                    if not na(p2Lbl)
+                        label.delete(p2Lbl)
 
                     p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-
-                    label.new(bar_index, p2L, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
+                    p2Lbl   := label.new(bar_index, p2L, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
 
                 else if isBear
                     p2L    := low
@@ -325,11 +340,12 @@ if is5 and barstate.isconfirmed
                         line.delete(p1LineH)
                     if not na(p1LineL)
                         line.delete(p1LineL)
+                    if not na(p2Lbl)
+                        label.delete(p2Lbl)
 
                     p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-
-                    label.new(bar_index, p2L, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                    p2Lbl   := label.new(bar_index, p2L, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
             // ===== Pullback within trend (price moves against trend) =====
             else if trend == 1 and isBear
