@@ -41,8 +41,6 @@ var bool   p2Mom     = false
 var line   p2LineH   = na
 var line   p2LineL   = na
 var int    p2MomBar  = na
-var label  p2HLabel  = na
-var float  p2Peak    = na
 
 grayCol  = color.gray
 blackCol = color.black
@@ -75,8 +73,6 @@ if isNewWeek
     p2LineH  := na
     p2LineL  := na
     p2MomBar := na
-    p2HLabel := na
-    p2Peak   := na
 
 if is5 and barstate.isconfirmed
 
@@ -259,11 +255,7 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
-                if na(p2Peak) or p2H > p2Peak
-                    p2Peak := p2H
-                    if not na(p2HLabel)
-                        label.delete(p2HLabel)
-                    p2HLabel := label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2H, "P2 HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2H, "P2 HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
         if not p2Handled and trend == -1 and p2Mom
             if isBear and low < p2L
@@ -282,11 +274,7 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
-                if na(p2Peak) or p2L < p2Peak
-                    p2Peak := p2L
-                    if not na(p2HLabel)
-                        label.delete(p2HLabel)
-                    p2HLabel := label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
         // --- P2 Break detection ---
         if not p2Handled
