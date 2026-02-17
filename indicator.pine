@@ -99,7 +99,7 @@ if is5 and barstate.isconfirmed
             p1H   := p3H
             p1L   := low
             curLBar := bar_index
-            p1MomBar := na
+            p1MomBar := bar_index
             p2H   := na
             p2L   := na
             p2Mom := false
@@ -144,7 +144,7 @@ if is5 and barstate.isconfirmed
             p1L   := p3L
             p1H   := high
             curHBar := bar_index
-            p1MomBar := na
+            p1MomBar := bar_index
             p2H   := na
             p2L   := na
             p2Mom := false
