@@ -157,7 +157,7 @@ if is5 and barstate.isconfirmed
                 handled := true
             else
                 p1Mom := false
-                label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1L, "P1 HIGH\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1L, "P1 LOW\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
@@ -275,7 +275,7 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
-                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 LOW\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
                 phase := 3
 
         // --- P2 Break detection ---
