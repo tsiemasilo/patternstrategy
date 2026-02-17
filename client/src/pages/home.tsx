@@ -313,7 +313,7 @@ if is5 and barstate.isconfirmed
                 label.new(bar_index, p0H, "P0\\nH:" + str.tostring(p0H, "#.#####") + "\\nL:" + str.tostring(p0L, "#.#####"), xloc.bar_index, yloc.price, color.new(grayCol, 10), label.style_label_down, color.white, size.small)
 
     // ==================== PHASE 1 ====================
-    else if not p0Broke and phase == 1
+    else if not p0Broke and not p3Broke and phase == 1
 
         bool handled = false
 
@@ -440,7 +440,7 @@ if is5 and barstate.isconfirmed
 
 
     // ==================== PHASE 2 ====================
-    else if not p0Broke and phase == 2
+    else if not p0Broke and not p3Broke and phase == 2
 
         bool p2Handled = false
 
@@ -569,7 +569,7 @@ if is5 and barstate.isconfirmed
                     p1LineL := line.new(curLBar, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
 
     // ==================== PHASE 3 ====================
-    else if not p0Broke and phase == 3
+    else if not p0Broke and not p3Broke and phase == 3
 
         bool p3Handled = false
 
