@@ -34,13 +34,11 @@ var float  p1L       = na
 var bool   p1Mom     = false
 var line   p1LineH   = na
 var line   p1LineL   = na
-var label  p1Lbl     = na
 var float  p2H       = na
 var float  p2L       = na
 var bool   p2Mom     = false
 var line   p2LineH   = na
 var line   p2LineL   = na
-var label  p2Lbl     = na
 
 grayCol  = color.gray
 blackCol = color.black
@@ -48,7 +46,13 @@ greenCol = color.green
 redCol   = color.red
 
 // --- New week reset ---
-isNewWeek = ta.change(time("W")) != 0
+isNewWeek = false
+if not na(time[1])
+    prevDow = dayofweek(time[1])
+    currDow = dayofweek(time)
+    timeDiff = (time - time[1]) / 60000
+    if currDow < prevDow or timeDiff > 1440
+        isNewWeek := true
 
 if isNewWeek
     phase    := 0
@@ -60,13 +64,11 @@ if isNewWeek
     p1Mom    := false
     p1LineH  := na
     p1LineL  := na
-    p1Lbl    := na
     p2H      := na
     p2L      := na
     p2Mom    := false
     p2LineH  := na
     p2LineL  := na
-    p2Lbl    := na
 
 if is5 and barstate.isconfirmed
 
@@ -106,27 +108,23 @@ if is5 and barstate.isconfirmed
                 label.new(bar_index, p0H, "P0\\nH:" + str.tostring(p0H, "#.#####") + "\\nL:" + str.tostring(p0L, "#.#####"), xloc.bar_index, yloc.price, color.new(grayCol, 10), label.style_label_down, color.white, size.small)
 
     // ==================== PHASE 1 ====================
-    if phase == 1
+    else if phase == 1
 
         bool handled = false
 
         // --- Momentum continuation (check first) ---
         if trend == 1 and p1Mom
-            if isBull
-                if high > p1H
-                    p1H := high
+            if isBull and high > p1H
+                p1H := high
                 drawHollow(bar_index, open, high, low, close, greenCol)
 
                 if not na(p1LineH)
                     line.delete(p1LineH)
                 if not na(p1LineL)
                     line.delete(p1LineL)
-                if not na(p1Lbl)
-                    label.delete(p1Lbl)
 
                 p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                 p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                p1Lbl   := label.new(bar_index, p1H, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
                 handled := true
             else
@@ -134,23 +132,20 @@ if is5 and barstate.isconfirmed
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
+                handled := true
 
         if not handled and trend == -1 and p1Mom
-            if isBear
-                if low < p1L
-                    p1L := low
+            if isBear and low < p1L
+                p1L := low
                 drawHollow(bar_index, open, high, low, close, redCol)
 
                 if not na(p1LineH)
                     line.delete(p1LineH)
                 if not na(p1LineL)
                     line.delete(p1LineL)
-                if not na(p1Lbl)
-                    label.delete(p1Lbl)
 
                 p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                 p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                p1Lbl   := label.new(bar_index, p1L, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
                 handled := true
             else
@@ -158,6 +153,7 @@ if is5 and barstate.isconfirmed
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
+                handled := true
 
         // --- Initial break detection (only if no trend set yet) ---
         if not handled and trend == 0
@@ -175,7 +171,8 @@ if is5 and barstate.isconfirmed
 
                     p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                    p1Lbl   := label.new(bar_index, p1H, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
+
+                    label.new(bar_index, p1H, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
 
                     p2H   := p1H
                     p2L   := p1L
@@ -191,7 +188,8 @@ if is5 and barstate.isconfirmed
 
                     p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                    p1Lbl   := label.new(bar_index, p1H, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+
+                    label.new(bar_index, p1H, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
             // Bearish break: wick below p0L
             else if low < p0L
@@ -206,7 +204,8 @@ if is5 and barstate.isconfirmed
 
                     p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                    p1Lbl   := label.new(bar_index, p1L, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
+
+                    label.new(bar_index, p1L, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
 
                     p2H   := p1H
                     p2L   := p1L
@@ -222,130 +221,128 @@ if is5 and barstate.isconfirmed
 
                     p1LineH := line.new(bar_index, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                     p1LineL := line.new(bar_index, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                    p1Lbl   := label.new(bar_index, p1L, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+
+                    label.new(bar_index, p1L, "P1 BRK\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
     // ==================== PHASE 2 ====================
-    if phase == 2
+    else if phase == 2
+
+        bool p2Handled = false
 
         // --- P2 Momentum continuation (check first) ---
         if trend == 1 and p2Mom
-            if isBull
-                if high > p2H
-                    p2H := high
+            if isBull and high > p2H
+                p2H := high
                 drawHollow(bar_index, open, high, low, close, greenCol)
 
                 if not na(p1LineH)
                     line.delete(p1LineH)
                 if not na(p1LineL)
                     line.delete(p1LineL)
-                if not na(p2Lbl)
-                    label.delete(p2Lbl)
 
                 p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                 p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                p2Lbl   := label.new(bar_index, p2H, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+
+                p2Handled := true
             else
                 p2Mom := false
 
-        else if trend == -1 and p2Mom
-            if isBear
-                if low < p2L
-                    p2L := low
+        if not p2Handled and trend == -1 and p2Mom
+            if isBear and low < p2L
+                p2L := low
                 drawHollow(bar_index, open, high, low, close, redCol)
 
                 if not na(p1LineH)
                     line.delete(p1LineH)
                 if not na(p1LineL)
                     line.delete(p1LineL)
-                if not na(p2Lbl)
-                    label.delete(p2Lbl)
 
                 p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
                 p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                p2Lbl   := label.new(bar_index, p2L, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+
+                p2Handled := true
             else
                 p2Mom := false
 
-        // --- P2 Break detection (when not in momentum) ---
-        if not p2Mom
+        // --- P2 Break detection ---
+        if not p2Handled
 
-            // ===== Bullish trend =====
-            if trend == 1
-                if high > p2H
-                    if isBear
-                        p2H := high
+            // ===== Bullish trend: break above active high =====
+            if trend == 1 and high > p2H
 
-                        drawHollow(bar_index, open, high, low, close, redCol)
+                if isBear
+                    p2H    := high
+                    p2Mom  := false
 
-                        if not na(p1LineH)
-                            line.delete(p1LineH)
-                        if not na(p1LineL)
-                            line.delete(p1LineL)
-                        if not na(p2Lbl)
-                            label.delete(p2Lbl)
-
-                        p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                        p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                        p2Lbl   := label.new(bar_index, p2H, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
-
-                    else if isBull
-                        p2H   := high
-                        p2Mom := true
-
-                        drawHollow(bar_index, open, high, low, close, greenCol)
-
-                        if not na(p1LineH)
-                            line.delete(p1LineH)
-                        if not na(p1LineL)
-                            line.delete(p1LineL)
-                        if not na(p2Lbl)
-                            label.delete(p2Lbl)
-
-                        p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                        p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                        p2Lbl   := label.new(bar_index, p2H, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
-
-                else if isBear
                     drawHollow(bar_index, open, high, low, close, redCol)
 
-            // ===== Bearish trend =====
-            else if trend == -1
-                if low < p2L
-                    if isBull
-                        p2L := low
+                    if not na(p1LineH)
+                        line.delete(p1LineH)
+                    if not na(p1LineL)
+                        line.delete(p1LineL)
 
-                        drawHollow(bar_index, open, high, low, close, greenCol)
+                    p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
 
-                        if not na(p1LineH)
-                            line.delete(p1LineH)
-                        if not na(p1LineL)
-                            line.delete(p1LineL)
-                        if not na(p2Lbl)
-                            label.delete(p2Lbl)
-
-                        p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                        p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                        p2Lbl   := label.new(bar_index, p2L, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
-
-                    else if isBear
-                        p2L   := low
-                        p2Mom := true
-
-                        drawHollow(bar_index, open, high, low, close, redCol)
-
-                        if not na(p1LineH)
-                            line.delete(p1LineH)
-                        if not na(p1LineL)
-                            line.delete(p1LineL)
-                        if not na(p2Lbl)
-                            label.delete(p2Lbl)
-
-                        p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                        p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
-                        p2Lbl   := label.new(bar_index, p2L, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                    label.new(bar_index, p2H, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
 
                 else if isBull
-                    drawHollow(bar_index, open, high, low, close, greenCol)`;
+                    p2H    := high
+                    p2Mom  := true
+
+                    drawHollow(bar_index, open, high, low, close, greenCol)
+
+                    if not na(p1LineH)
+                        line.delete(p1LineH)
+                    if not na(p1LineL)
+                        line.delete(p1LineL)
+
+                    p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+
+                    label.new(bar_index, p2H, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+
+            // ===== Bearish trend: break below active low =====
+            else if trend == -1 and low < p2L
+
+                if isBull
+                    p2L    := low
+                    p2Mom  := false
+
+                    drawHollow(bar_index, open, high, low, close, greenCol)
+
+                    if not na(p1LineH)
+                        line.delete(p1LineH)
+                    if not na(p1LineL)
+                        line.delete(p1LineL)
+
+                    p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+
+                    label.new(bar_index, p2L, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
+
+                else if isBear
+                    p2L    := low
+                    p2Mom  := true
+
+                    drawHollow(bar_index, open, high, low, close, redCol)
+
+                    if not na(p1LineH)
+                        line.delete(p1LineH)
+                    if not na(p1LineL)
+                        line.delete(p1LineL)
+
+                    p1LineH := line.new(bar_index, p2H, bar_index + trendLen, p2H, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+                    p1LineL := line.new(bar_index, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, blackCol, line.style_solid, 1)
+
+                    label.new(bar_index, p2L, "P2 BRK\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+
+            // ===== Pullback within trend (price moves against trend) =====
+            else if trend == 1 and isBear
+                drawHollow(bar_index, open, high, low, close, redCol)
+
+            else if trend == -1 and isBull
+                drawHollow(bar_index, open, high, low, close, greenCol)`;
 
 const SCRIPT_READY = true;
 
