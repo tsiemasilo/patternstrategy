@@ -135,6 +135,8 @@ if is5 and barstate.isconfirmed
 
                 label.new(bar_index, p1L, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
 
+                label.new(curHBar, p1H, "", xloc.bar_index, yloc.price, redCol, label.style_triangledown, redCol, size.tiny)
+
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
@@ -145,6 +147,8 @@ if is5 and barstate.isconfirmed
 
                 p1LineH := line.new(curHBar, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, greenCol, line.style_solid, 1)
                 p1LineL := line.new(curLBar, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
+
+                label.new(curHBar, p1H, "", xloc.bar_index, yloc.price, redCol, label.style_triangledown, redCol, size.tiny)
 
                 phase := 1
 
@@ -180,6 +184,8 @@ if is5 and barstate.isconfirmed
 
                 label.new(bar_index, p1H, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
 
+                label.new(curLBar, p1L, "", xloc.bar_index, yloc.price, greenCol, label.style_triangleup, greenCol, size.tiny)
+
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
@@ -190,6 +196,8 @@ if is5 and barstate.isconfirmed
 
                 p1LineH := line.new(curHBar, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, greenCol, line.style_solid, 1)
                 p1LineL := line.new(curLBar, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
+
+                label.new(curLBar, p1L, "", xloc.bar_index, yloc.price, greenCol, label.style_triangleup, greenCol, size.tiny)
 
                 phase := 1
 
@@ -232,6 +240,8 @@ if is5 and barstate.isconfirmed
 
                 label.new(bar_index, p1L, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
 
+                label.new(curHBar, p1H, "", xloc.bar_index, yloc.price, redCol, label.style_triangledown, redCol, size.tiny)
+
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
@@ -242,6 +252,8 @@ if is5 and barstate.isconfirmed
 
                 p1LineH := line.new(curHBar, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, greenCol, line.style_solid, 1)
                 p1LineL := line.new(curLBar, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
+
+                label.new(curHBar, p1H, "", xloc.bar_index, yloc.price, redCol, label.style_triangledown, redCol, size.tiny)
 
                 phase := 1
 
@@ -277,6 +289,8 @@ if is5 and barstate.isconfirmed
 
                 label.new(bar_index, p1H, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
 
+                label.new(curLBar, p1L, "", xloc.bar_index, yloc.price, greenCol, label.style_triangleup, greenCol, size.tiny)
+
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
@@ -287,6 +301,8 @@ if is5 and barstate.isconfirmed
 
                 p1LineH := line.new(curHBar, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, greenCol, line.style_solid, 1)
                 p1LineL := line.new(curLBar, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
+
+                label.new(curLBar, p1L, "", xloc.bar_index, yloc.price, greenCol, label.style_triangleup, greenCol, size.tiny)
 
                 phase := 1
 
@@ -315,6 +331,9 @@ if is5 and barstate.isconfirmed
 
                 label.new(bar_index, p0H, "P0 GAP\\nH:" + str.tostring(p0H, "#.#####") + "\\nL:" + str.tostring(p0L, "#.#####"), xloc.bar_index, yloc.price, color.new(grayCol, 10), label.style_label_down, color.white, size.small)
 
+                label.new(curLBar, p0L, "", xloc.bar_index, yloc.price, grayCol, label.style_triangleup, grayCol, size.tiny)
+                label.new(curHBar, p0H, "", xloc.bar_index, yloc.price, grayCol, label.style_triangledown, grayCol, size.tiny)
+
             else
                 phase := 1
                 p0H := high
@@ -328,6 +347,9 @@ if is5 and barstate.isconfirmed
                 p0LineL := line.new(curLBar, p0L, bar_index + trendLen, p0L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
 
                 label.new(bar_index, p0H, "P0\\nH:" + str.tostring(p0H, "#.#####") + "\\nL:" + str.tostring(p0L, "#.#####"), xloc.bar_index, yloc.price, color.new(grayCol, 10), label.style_label_down, color.white, size.small)
+
+                label.new(curLBar, p0L, "", xloc.bar_index, yloc.price, grayCol, label.style_triangleup, grayCol, size.tiny)
+                label.new(curHBar, p0H, "", xloc.bar_index, yloc.price, grayCol, label.style_triangledown, grayCol, size.tiny)
 
     // ==================== PHASE 1 ====================
     else if not p0Broke and not p3Broke and phase == 1
@@ -411,6 +433,8 @@ if is5 and barstate.isconfirmed
 
                     label.new(bar_index, p1H, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
 
+                    label.new(curLBar, p1L, "", xloc.bar_index, yloc.price, greenCol, label.style_triangleup, greenCol, size.tiny)
+
                     p2H   := p1H
                     p2L   := p1L
                     phase := 2
@@ -427,6 +451,7 @@ if is5 and barstate.isconfirmed
                     p1LineH := line.new(curHBar, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, greenCol, line.style_solid, 1)
                     p1LineL := line.new(curLBar, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
 
+                    label.new(curLBar, p1L, "", xloc.bar_index, yloc.price, greenCol, label.style_triangleup, greenCol, size.tiny)
 
 
             // Bearish break: wick below p0L
@@ -446,6 +471,8 @@ if is5 and barstate.isconfirmed
 
                     label.new(bar_index, p1L, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
 
+                    label.new(curHBar, p1H, "", xloc.bar_index, yloc.price, redCol, label.style_triangledown, redCol, size.tiny)
+
                     p2H   := p1H
                     p2L   := p1L
                     phase := 2
@@ -462,6 +489,7 @@ if is5 and barstate.isconfirmed
                     p1LineH := line.new(curHBar, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, greenCol, line.style_solid, 1)
                     p1LineL := line.new(curLBar, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
 
+                    label.new(curHBar, p1H, "", xloc.bar_index, yloc.price, redCol, label.style_triangledown, redCol, size.tiny)
 
 
     // ==================== PHASE 2 ====================
@@ -493,6 +521,7 @@ if is5 and barstate.isconfirmed
                     p2H := high
                     curHBar := bar_index
                 label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2H, "P2 HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                label.new(curLBar, p2L, "", xloc.bar_index, yloc.price, greenCol, label.style_triangleup, greenCol, size.tiny)
                 p2EndBar := not na(p2MomBar) ? p2MomBar : bar_index - 1
                 phase := 3
                 p0Active := false
@@ -525,6 +554,7 @@ if is5 and barstate.isconfirmed
                     p2L := low
                     curLBar := bar_index
                 label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 LOW\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                label.new(curHBar, p2H, "", xloc.bar_index, yloc.price, redCol, label.style_triangledown, redCol, size.tiny)
                 p2EndBar := not na(p2MomBar) ? p2MomBar : bar_index - 1
                 phase := 3
                 p0Active := false
@@ -556,6 +586,8 @@ if is5 and barstate.isconfirmed
                     p1LineL := line.new(curLBar, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
 
                     label.new(bar_index, p2H, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+
+                    label.new(curLBar, p2L, "", xloc.bar_index, yloc.price, greenCol, label.style_triangleup, greenCol, size.tiny)
 
                     p2EndBar := bar_index
                     phase := 3
@@ -599,6 +631,8 @@ if is5 and barstate.isconfirmed
                     p1LineL := line.new(curLBar, p2L, bar_index + trendLen, p2L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
 
                     label.new(bar_index, p2L, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+
+                    label.new(curHBar, p2H, "", xloc.bar_index, yloc.price, redCol, label.style_triangledown, redCol, size.tiny)
 
                     p2EndBar := bar_index
                     phase := 3
@@ -716,6 +750,8 @@ if is5 and barstate.isconfirmed
 
                     label.new(bar_index, p3H, "P3 PULL\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
 
+                    label.new(curLBar, p3L, "", xloc.bar_index, yloc.price, greenCol, label.style_triangleup, greenCol, size.tiny)
+
                     phase := 4
 
                 else if isBull
@@ -730,6 +766,8 @@ if is5 and barstate.isconfirmed
 
                     p1LineH := line.new(curHBar, p3H, bar_index + trendLen, p3H, xloc.bar_index, extend.none, greenCol, line.style_solid, 1)
                     p1LineL := line.new(curLBar, p3L, bar_index + trendLen, p3L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
+
+                    label.new(curLBar, p3L, "", xloc.bar_index, yloc.price, greenCol, label.style_triangleup, greenCol, size.tiny)
 
             // ===== Bearish trend: break below P2 low =====
             else if trend == -1 and low < p2L
@@ -763,6 +801,8 @@ if is5 and barstate.isconfirmed
 
                     label.new(bar_index, p3L, "P3 PULL\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
 
+                    label.new(curHBar, p3H, "", xloc.bar_index, yloc.price, redCol, label.style_triangledown, redCol, size.tiny)
+
                     phase := 4
 
                 else if isBear
@@ -776,7 +816,9 @@ if is5 and barstate.isconfirmed
                         line.delete(p1LineL)
 
                     p1LineH := line.new(curHBar, p3H, bar_index + trendLen, p3H, xloc.bar_index, extend.none, greenCol, line.style_solid, 1)
-                    p1LineL := line.new(curLBar, p3L, bar_index + trendLen, p3L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)`;
+                    p1LineL := line.new(curLBar, p3L, bar_index + trendLen, p3L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
+
+                    label.new(curHBar, p3H, "", xloc.bar_index, yloc.price, redCol, label.style_triangledown, redCol, size.tiny)`;
 
 const SCRIPT_READY = true;
 
