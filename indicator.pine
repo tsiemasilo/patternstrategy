@@ -56,6 +56,45 @@ blackCol = color.black
 greenCol = color.green
 redCol   = color.red
 
+// --- DST detection ---
+utcH = hour(time, "UTC")
+saH  = hour(time, "Africa/Johannesburg")
+saM  = minute(time, "Africa/Johannesburg")
+prevSaH = hour(time[1], "Africa/Johannesburg")
+
+// US DST: second Sunday March to first Sunday November
+mUTC   = month(time, "UTC")
+dUTC   = dayofmonth(time, "UTC")
+dowUTC = dayofweek(time, "UTC")
+isUsDst = (mUTC > 3 and mUTC < 11) or (mUTC == 3 and dUTC - dowUTC >= 7) or (mUTC == 11 and dUTC - dowUTC < 0)
+
+// UK DST: last Sunday March to last Sunday October
+isUkDst = (mUTC > 3 and mUTC < 10) or (mUTC == 3 and dUTC > 24 and dowUTC == 1 and utcH >= 1) or (mUTC == 3 and dUTC - dowUTC >= 25) or (mUTC == 10 and dUTC - dowUTC < 25)
+
+// London session: 9:00-13:00 SAST when UK DST, 10:00-14:00 SAST when not
+lonStart = isUkDst ? 9  : 10
+lonEnd   = isUkDst ? 13 : 14
+inLondon = saH >= lonStart and saH < lonEnd
+
+// NY session: 15:00-20:00 SAST when US DST, 16:00-21:00 SAST when not
+nyStart = isUsDst ? 15 : 16
+nyEnd   = isUsDst ? 20 : 21
+inNY    = saH >= nyStart and saH < nyEnd
+
+// --- Daily open line ---
+var line dailyOpenLine = na
+isDailyOpen = not na(prevSaH) and saH < prevSaH
+if isDailyOpen and is5
+    if not na(dailyOpenLine)
+        line.delete(dailyOpenLine)
+    dailyOpenLine := line.new(bar_index, open, bar_index + 200, open, xloc.bar_index, extend.none, color.new(color.white, 30), line.style_dotted, 1)
+
+// --- Session background markers ---
+lonCol = inLondon and is5 ? color.new(color.red, 92)    : na
+nyCol  = inNY and is5     ? color.new(color.yellow, 92) : na
+bgcolor(lonCol, title="London Session")
+bgcolor(nyCol, title="NY Session")
+
 // --- New week reset ---
 isNewWeek = false
 if not na(time[1])
