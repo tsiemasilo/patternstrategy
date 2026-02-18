@@ -342,6 +342,9 @@ if is5 and barstate.isconfirmed
                 handled := true
             else
                 p1Mom := false
+                if high > p1H
+                    p1H := high
+                    curHBar := bar_index
                 label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1H, "P1 HIGH\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
                 p2H   := p1H
                 p2L   := p1L
@@ -367,6 +370,9 @@ if is5 and barstate.isconfirmed
                 handled := true
             else
                 p1Mom := false
+                if low < p1L
+                    p1L := low
+                    curLBar := bar_index
                 label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1L, "P1 LOW\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
                 p2H   := p1H
                 p2L   := p1L
@@ -471,6 +477,9 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
+                if high > p2H
+                    p2H := high
+                    curHBar := bar_index
                 label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2H, "P2 HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
                 p2EndBar := not na(p2MomBar) ? p2MomBar : bar_index - 1
                 phase := 3
@@ -479,6 +488,7 @@ if is5 and barstate.isconfirmed
                     line.set_color(p0LineH, grayCol)
                 if not na(p0LineL)
                     line.set_color(p0LineL, grayCol)
+                p2Handled := true
 
         if not p2Handled and trend == -1 and p2Mom
             if isBear
@@ -499,6 +509,9 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
+                if low < p2L
+                    p2L := low
+                    curLBar := bar_index
                 label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 LOW\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
                 p2EndBar := not na(p2MomBar) ? p2MomBar : bar_index - 1
                 phase := 3
@@ -507,6 +520,7 @@ if is5 and barstate.isconfirmed
                     line.set_color(p0LineH, grayCol)
                 if not na(p0LineL)
                     line.set_color(p0LineL, grayCol)
+                p2Handled := true
 
         // --- P2 Break detection ---
         if not p2Handled
@@ -622,8 +636,12 @@ if is5 and barstate.isconfirmed
                 p3Handled := true
             else
                 p3Mom := false
+                if high > p3H
+                    p3H := high
+                    curHBar := bar_index
                 label.new(not na(p3MomBar) ? p3MomBar : bar_index - 1, p3H, "P3 HIGH\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
                 phase := 4
+                p3Handled := true
 
         if not p3Handled and trend == -1 and p3Mom
             if isBear
@@ -644,8 +662,12 @@ if is5 and barstate.isconfirmed
                 p3Handled := true
             else
                 p3Mom := false
+                if low < p3L
+                    p3L := low
+                    curLBar := bar_index
                 label.new(not na(p3MomBar) ? p3MomBar : bar_index - 1, p3L, "P3 LOW\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
                 phase := 4
+                p3Handled := true
 
         // --- P3 Break detection ---
         if not p3Handled
