@@ -189,8 +189,8 @@ if is5 and barstate.isconfirmed
     bool p3Broke = false
     if not p0Active and not p0Broke and trend != 0
 
-        float actH = phase == 3 or phase == 4 ? p3H : phase == 2 ? p2H : p1H
-        float actL = phase == 3 or phase == 4 ? p3L : phase == 2 ? p2L : p1L
+        float actH = phase == 3 ? p3H : phase == 2 ? p2H : p1H
+        float actL = phase == 3 ? p3L : phase == 2 ? p2L : p1L
 
         if trend == 1 and low < actL
             p3Broke := true
@@ -618,7 +618,6 @@ if is5 and barstate.isconfirmed
             else
                 p3Mom := false
                 label.new(not na(p3MomBar) ? p3MomBar : bar_index - 1, p3H, "P3 HIGH\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
-                phase := 4
 
         if not p3Handled and trend == -1 and p3Mom
             if isBear and low < p3L
@@ -639,7 +638,6 @@ if is5 and barstate.isconfirmed
             else
                 p3Mom := false
                 label.new(not na(p3MomBar) ? p3MomBar : bar_index - 1, p3L, "P3 LOW\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
-                phase := 4
 
         // --- P3 Break detection ---
         if not p3Handled
@@ -675,8 +673,6 @@ if is5 and barstate.isconfirmed
                     p1LineL := line.new(curLBar, p3L, bar_index + trendLen, p3L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
 
                     label.new(bar_index, p3H, "P3 PULL\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
-
-                    phase := 4
 
                 else if isBull
                     p3Mom := true
@@ -722,8 +718,6 @@ if is5 and barstate.isconfirmed
                     p1LineL := line.new(curLBar, p3L, bar_index + trendLen, p3L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
 
                     label.new(bar_index, p3L, "P3 PULL\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
-
-                    phase := 4
 
                 else if isBear
                     p3Mom := true
