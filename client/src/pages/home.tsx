@@ -68,6 +68,12 @@ if not na(time[1])
         isNewWeek := true
 
 if isNewWeek
+    for lbl in label.all
+        label.delete(lbl)
+    for ln in line.all
+        line.delete(ln)
+    for bx in box.all
+        box.delete(bx)
     phase    := 0
     trend    := 0
     p0H      := na
