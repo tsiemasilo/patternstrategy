@@ -214,6 +214,8 @@ if is5 and barstate.isconfirmed
         else if trend == -1 and high > p0H
             p0Broke := true
 
+            label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
+
             trend := 1
             p1L   := activeL
             p1H   := high
@@ -317,6 +319,8 @@ if is5 and barstate.isconfirmed
 
         else if trend == -1 and high > actH
             p3Broke := true
+
+            label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
 
             trend := 1
             p1L   := actL
@@ -487,6 +491,8 @@ if is5 and barstate.isconfirmed
             // Bullish break: wick above p0H
             if high > p0H
 
+                label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
+
                 if isBear
                     trend  := 1
                     p1H    := high
@@ -645,6 +651,8 @@ if is5 and barstate.isconfirmed
 
             // ===== Bullish trend: break above active high =====
             if trend == 1 and high > p2H
+
+                label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
 
                 if isBear
                     p2H    := high
@@ -807,6 +815,8 @@ if is5 and barstate.isconfirmed
             // ===== Bullish trend: break above P2 high =====
             if trend == 1 and high > p2H
 
+                label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
+
                 float scanLow = low
                 int scanLowBar = bar_index
                 int lookback = bar_index - p2EndBar
@@ -915,6 +925,8 @@ if is5 and barstate.isconfirmed
         // Bullish trend: break above P3 high -> new P1
         if trend == 1 and high > p3H
             p4Cont := true
+
+            label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
 
             float scanLow = low
             int scanLowBar = bar_index
