@@ -920,8 +920,6 @@ if is5 and barstate.isconfirmed
         if trend == 1 and high > p3H
             p4Cont := true
 
-            label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
-
             float scanLow = low
             int scanLowBar = bar_index
             int lookback = bar_index - p3EndBar
