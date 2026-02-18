@@ -116,6 +116,10 @@ if is5 and barstate.isconfirmed
             p2L   := na
             p2Mom := false
             p2MomBar := na
+            p3H   := na
+            p3L   := na
+            p3Mom := false
+            p3MomBar := na
 
             if not na(p1LineH)
                 line.delete(p1LineH)
@@ -157,6 +161,10 @@ if is5 and barstate.isconfirmed
             p2L   := na
             p2Mom := false
             p2MomBar := na
+            p3H   := na
+            p3L   := na
+            p3Mom := false
+            p3MomBar := na
 
             if not na(p1LineH)
                 line.delete(p1LineH)
@@ -205,6 +213,8 @@ if is5 and barstate.isconfirmed
             p2Mom := false
             p2MomBar := na
             p2EndBar := na
+            p3H   := na
+            p3L   := na
             p3Mom := false
             p3MomBar := na
 
@@ -248,6 +258,8 @@ if is5 and barstate.isconfirmed
             p2Mom := false
             p2MomBar := na
             p2EndBar := na
+            p3H   := na
+            p3L   := na
             p3Mom := false
             p3MomBar := na
 
