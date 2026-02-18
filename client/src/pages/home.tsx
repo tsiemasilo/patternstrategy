@@ -600,9 +600,10 @@ if is5 and barstate.isconfirmed
 
         // --- P3 Momentum continuation (check first) ---
         if trend == 1 and p3Mom
-            if isBull and high > p3H
-                p3H := high
-                curHBar := bar_index
+            if isBull
+                if high > p3H
+                    p3H := high
+                    curHBar := bar_index
                 p3MomBar := bar_index
                 drawHollow(bar_index, open, high, low, close, greenCol)
 
@@ -621,9 +622,10 @@ if is5 and barstate.isconfirmed
                 phase := 4
 
         if not p3Handled and trend == -1 and p3Mom
-            if isBear and low < p3L
-                p3L := low
-                curLBar := bar_index
+            if isBear
+                if low < p3L
+                    p3L := low
+                    curLBar := bar_index
                 p3MomBar := bar_index
                 drawHollow(bar_index, open, high, low, close, redCol)
 
