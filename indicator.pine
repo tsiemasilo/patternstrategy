@@ -82,6 +82,15 @@ nyStart = isDstOn ? 15 : 16
 nyEnd   = isDstOn ? 19 : 20
 inNY    = saH >= nyStart and saH < nyEnd
 
+// Signal windows: signals only fire during these times
+// DST ON:  London 10:00-13:00, NY 16:00-19:00
+// DST OFF: London 11:00-14:00, NY 17:00-20:00
+lonSigStart = isDstOn ? 10 : 11
+lonSigEnd   = isDstOn ? 13 : 14
+nySigStart  = isDstOn ? 16 : 17
+nySigEnd    = isDstOn ? 19 : 20
+inSignalWindow = (saH >= lonSigStart and saH < lonSigEnd) or (saH >= nySigStart and saH < nySigEnd)
+
 // --- Daily forex open line (vertical) ---
 // DST ON: 23:00 SAST (previous day), DST OFF: 00:00 SAST
 dailyOpenH = isDstOn ? 23 : 0
@@ -163,7 +172,8 @@ if is5 and barstate.isconfirmed
         if trend == 1 and low < p0L
             p0Broke := true
 
-            label.new(bar_index, high, "SELL", xloc.bar_index, yloc.price, color.new(redCol, 0), label.style_label_down, color.white, size.normal)
+            if inSignalWindow
+                label.new(bar_index, high, "SELL", xloc.bar_index, yloc.price, color.new(redCol, 0), label.style_label_down, color.white, size.normal)
 
             trend := -1
             p1H   := activeH
@@ -214,7 +224,8 @@ if is5 and barstate.isconfirmed
         else if trend == -1 and high > p0H
             p0Broke := true
 
-            label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
+            if inSignalWindow
+                label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
 
             trend := 1
             p1L   := activeL
@@ -271,7 +282,8 @@ if is5 and barstate.isconfirmed
         if trend == 1 and low < actL
             p3Broke := true
 
-            label.new(bar_index, high, "SELL", xloc.bar_index, yloc.price, color.new(redCol, 0), label.style_label_down, color.white, size.normal)
+            if inSignalWindow
+                label.new(bar_index, high, "SELL", xloc.bar_index, yloc.price, color.new(redCol, 0), label.style_label_down, color.white, size.normal)
 
             trend := -1
             p1H   := actH
@@ -322,7 +334,8 @@ if is5 and barstate.isconfirmed
         else if trend == -1 and high > actH
             p3Broke := true
 
-            label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
+            if inSignalWindow
+                label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
 
             trend := 1
             p1L   := actL
@@ -813,7 +826,8 @@ if is5 and barstate.isconfirmed
             // ===== Bullish trend: break above P2 high =====
             if trend == 1 and high > p2H
 
-                label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
+                if inSignalWindow
+                    label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
 
                 float scanLow = low
                 int scanLowBar = bar_index
@@ -867,7 +881,8 @@ if is5 and barstate.isconfirmed
             // ===== Bearish trend: break below P2 low =====
             else if trend == -1 and low < p2L
 
-                label.new(bar_index, high, "SELL", xloc.bar_index, yloc.price, color.new(redCol, 0), label.style_label_down, color.white, size.normal)
+                if inSignalWindow
+                    label.new(bar_index, high, "SELL", xloc.bar_index, yloc.price, color.new(redCol, 0), label.style_label_down, color.white, size.normal)
 
                 float scanHigh = high
                 int scanHighBar = bar_index
