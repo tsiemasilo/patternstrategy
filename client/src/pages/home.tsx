@@ -376,10 +376,15 @@ if is5 and barstate.isconfirmed
                 handled := true
             else
                 p1Mom := false
-                if high > p1H
+                bool p1Exceeded = high > p1H
+                if p1Exceeded
                     p1H := high
                     curHBar := bar_index
-                label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1H, "P1 HIGH\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                if p1Exceeded
+                    label.new(bar_index, p1H, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_down, color.white, size.small)
+                    label.new(curLBar, p1L, "", xloc.bar_index, yloc.price, greenCol, label.style_triangleup, greenCol, size.tiny)
+                else
+                    label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1H, "P1 HIGH\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
@@ -404,10 +409,15 @@ if is5 and barstate.isconfirmed
                 handled := true
             else
                 p1Mom := false
-                if low < p1L
+                bool p1Exceeded = low < p1L
+                if p1Exceeded
                     p1L := low
                     curLBar := bar_index
-                label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1L, "P1 LOW\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                if p1Exceeded
+                    label.new(bar_index, p1L, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
+                    label.new(curHBar, p1H, "", xloc.bar_index, yloc.price, redCol, label.style_triangledown, redCol, size.tiny)
+                else
+                    label.new(not na(p1MomBar) ? p1MomBar : bar_index - 1, p1L, "P1 LOW\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
                 p2H   := p1H
                 p2L   := p1L
                 phase := 2
@@ -517,12 +527,16 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
-                if high > p2H
+                bool p2Exceeded = high > p2H
+                if p2Exceeded
                     p2H := high
                     curHBar := bar_index
-                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2H, "P2 HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                if p2Exceeded
+                    label.new(bar_index, p2H, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                else
+                    label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2H, "P2 HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
                 label.new(curLBar, p2L, "", xloc.bar_index, yloc.price, greenCol, label.style_triangleup, greenCol, size.tiny)
-                p2EndBar := not na(p2MomBar) ? p2MomBar : bar_index - 1
+                p2EndBar := p2Exceeded ? bar_index : (not na(p2MomBar) ? p2MomBar : bar_index - 1)
                 phase := 3
                 p0Active := false
                 if not na(p0LineH)
@@ -550,12 +564,16 @@ if is5 and barstate.isconfirmed
                 p2Handled := true
             else
                 p2Mom := false
-                if low < p2L
+                bool p2Exceeded = low < p2L
+                if p2Exceeded
                     p2L := low
                     curLBar := bar_index
-                label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 LOW\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                if p2Exceeded
+                    label.new(bar_index, p2L, "P2 PULL\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                else
+                    label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 LOW\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
                 label.new(curHBar, p2H, "", xloc.bar_index, yloc.price, redCol, label.style_triangledown, redCol, size.tiny)
-                p2EndBar := not na(p2MomBar) ? p2MomBar : bar_index - 1
+                p2EndBar := p2Exceeded ? bar_index : (not na(p2MomBar) ? p2MomBar : bar_index - 1)
                 phase := 3
                 p0Active := false
                 if not na(p0LineH)
@@ -682,10 +700,14 @@ if is5 and barstate.isconfirmed
                 p3Handled := true
             else
                 p3Mom := false
-                if high > p3H
+                bool p3Exceeded = high > p3H
+                if p3Exceeded
                     p3H := high
                     curHBar := bar_index
-                label.new(not na(p3MomBar) ? p3MomBar : bar_index - 1, p3H, "P3 HIGH\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                if p3Exceeded
+                    label.new(bar_index, p3H, "P3 PULL\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
+                else
+                    label.new(not na(p3MomBar) ? p3MomBar : bar_index - 1, p3H, "P3 HIGH\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
                 phase := 4
                 p3Handled := true
 
@@ -708,10 +730,14 @@ if is5 and barstate.isconfirmed
                 p3Handled := true
             else
                 p3Mom := false
-                if low < p3L
+                bool p3Exceeded = low < p3L
+                if p3Exceeded
                     p3L := low
                     curLBar := bar_index
-                label.new(not na(p3MomBar) ? p3MomBar : bar_index - 1, p3L, "P3 LOW\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                if p3Exceeded
+                    label.new(bar_index, p3L, "P3 PULL\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
+                else
+                    label.new(not na(p3MomBar) ? p3MomBar : bar_index - 1, p3L, "P3 LOW\\nH:" + str.tostring(p3H, "#.#####") + "\\nL:" + str.tostring(p3L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
                 phase := 4
                 p3Handled := true
 
