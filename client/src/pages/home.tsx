@@ -203,8 +203,8 @@ if is5 and barstate.isconfirmed
 
                 drawHollow(bar_index, open, high, low, close, grayCol)
 
-                p0LineH := line.new(bar_index, p0H, bar_index + trendLen, p0H, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
-                p0LineL := line.new(bar_index, p0L, bar_index + trendLen, p0L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
+                p0LineH := line.new(curHBar, p0H, bar_index + trendLen, p0H, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
+                p0LineL := line.new(curLBar, p0L, bar_index + trendLen, p0L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
 
                 label.new(bar_index, p0H, "P0 GAP\\nH:" + str.tostring(p0H, "#.#####") + "\\nL:" + str.tostring(p0L, "#.#####"), xloc.bar_index, yloc.price, color.new(grayCol, 10), label.style_label_down, color.white, size.small)
 
@@ -217,8 +217,8 @@ if is5 and barstate.isconfirmed
 
                 drawHollow(bar_index, open, high, low, close, grayCol)
 
-                p0LineH := line.new(bar_index, p0H, bar_index + trendLen, p0H, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
-                p0LineL := line.new(bar_index, p0L, bar_index + trendLen, p0L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
+                p0LineH := line.new(curHBar, p0H, bar_index + trendLen, p0H, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
+                p0LineL := line.new(curLBar, p0L, bar_index + trendLen, p0L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
 
                 label.new(bar_index, p0H, "P0\\nH:" + str.tostring(p0H, "#.#####") + "\\nL:" + str.tostring(p0L, "#.#####"), xloc.bar_index, yloc.price, color.new(grayCol, 10), label.style_label_down, color.white, size.small)
 
