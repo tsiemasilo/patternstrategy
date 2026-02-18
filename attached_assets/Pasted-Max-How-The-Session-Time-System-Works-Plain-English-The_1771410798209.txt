@@ -1,0 +1,157 @@
+Max
+
+
+How The Session Time System Works (Plain English)
+The Core Problem
+South Africa does NOT change its clocks - SAST is always UTC+2 all year round.
+
+However, the UK and USA DO change their clocks twice per year for Daylight Saving Time (DST):
+
+Clocks go FORWARD in March (spring) - they "lose" an hour
+Clocks go BACK in November (fall) - they "gain" an hour
+This means that from a South African trader's perspective, London and New York markets appear to open at different SAST times depending on the season.
+
+The Two Seasons (From SA Perspective)
+Season 1: US DST ON (March to November)
+US/UK clocks are moved forward - they are "closer" to SA time
+
+During this period:
+
+The time difference between SA and London is 1 hour (instead of 2)
+The time difference between SA and New York is 6 hours (instead of 7)
+Result: Markets open EARLIER in SAST
+
+London opens at 09:00 SAST (because London is only 1 hour behind)
+New York opens at 14:00 SAST (because NY is only 6 hours behind)
+This is called "SA Winter Schedule" because it occurs during South Africa's winter months.
+
+Season 2: US DST OFF (November to March)
+US/UK clocks are moved back to normal - they are "further" from SA time
+
+During this period:
+
+The time difference between SA and London is 2 hours
+The time difference between SA and New York is 7 hours
+Result: Markets open LATER in SAST
+
+London opens at 10:00 SAST (because London is 2 hours behind)
+New York opens at 15:00 SAST (because NY is 7 hours behind)
+This is called "SA Summer Schedule" because it occurs during South Africa's summer months.
+
+The Time Table Explained
+Session	DST ON (Mar-Nov)	DST OFF (Nov-Mar)	Difference
+Daily Open	23:00	00:05	1 hour 5 min later
+London Open	09:00	10:00	1 hour later
+London Close	13:00	14:00	1 hour later
+NY Open	14:00	15:00	1 hour later
+NY Close	19:00	20:00	1 hour later
+Pattern: Everything shifts by approximately 1 hour between the two seasons.
+
+Simple Memory Trick
+"When US/UK spring forward, SA traders wake up earlier to trade."
+
+March to November (US DST ON) = Sessions start EARLIER in SA
+November to March (US DST OFF) = Sessions start LATER in SA
+Why Daily Open is Different
+The "Daily Open" represents when the forex market day resets (based on New York close/open):
+
+DST ON: New day starts at 23:00 SAST (previous calendar day)
+DST OFF: New day starts at 00:05 SAST (current calendar day)
+This is because the forex daily candle reset is tied to 5:00 PM New York time, which translates to different SAST times depending on DST.
+
+Real World Example
+Scenario: You are in Johannesburg and want to trade the London Open.
+
+In July (DST ON):
+
+Set your alarm for 08:45 SAST
+London opens at 09:00 SAST
+You have until 13:00 SAST for London session
+In January (DST OFF):
+
+Set your alarm for 09:45 SAST
+London opens at 10:00 SAST
+You have until 14:00 SAST for London session
+The strategy automatically detects which scenario applies and draws the correct lines/backgrounds on your chart.
+
+Copy-Paste Prompt for AI
+Use this prompt to ask any AI to help you with similar timezone/DST calculations:
+
+text
+
+I need help creating a trading session time system that automatically adjusts for Daylight Saving Time (DST). Here are my requirements:
+
+## My Situation:
+- I am a trader based in South Africa (SAST timezone, UTC+2)
+- South Africa does NOT observe DST - our time never changes
+- I trade forex markets during London and New York sessions
+- The US and UK observe DST from the second Sunday of March to the first Sunday of November
+
+## The Problem:
+Because the US/UK change their clocks but SA doesn't, the London and New York sessions appear at different SAST times depending on the season:
+
+### When US DST is ON (March to November):
+- London session: 09:00 - 13:00 SAST
+- New York session: 15:00 - 19:00 SAST
+- Daily forex open: 23:00 SAST (previous day)
+
+### When US DST is OFF (November to March):
+- London session: 10:00 - 14:00 SAST
+- New York session: 16:00 - 20:00 SAST
+- Daily forex open: 00:05 SAST (current day)
+
+## What I Need:
+1. A function to detect if US DST is currently active based on today's date
+2. The function should calculate the exact second Sunday of March and first Sunday of November for any year
+3. Based on DST status, return the correct session times in SAST
+4. [ADD YOUR SPECIFIC REQUIREMENT HERE - e.g., "Create alerts", "Draw on chart", "Send notifications", etc.]
+
+## DST Detection Logic:
+- If month is April through October → DST is ON
+- If month is March and day >= second Sunday → DST is ON
+- If month is November and day <= first Sunday → DST is ON
+- Otherwise → DST is OFF
+
+## Please provide:
+1. The complete logic/code for DST detection
+2. A function that returns the correct session times based on DST status
+3. [ANY ADDITIONAL REQUIREMENTS]
+
+## Programming language/platform: [SPECIFY: Pine Script, Python, JavaScript, MQL4, etc.]
+Shorter Version (Quick Prompt)
+text
+
+Create a DST-aware trading session time calculator for a South African trader (SAST, UTC+2).
+
+Requirements:
+- Detect US DST status (2nd Sunday March to 1st Sunday November)
+- Return London session times: 09:00-13:00 SAST (DST ON) or 10:00-14:00 SAST (DST OFF)
+- Return NY session times: 15:00-19:00 SAST (DST ON) or 16:00-20:00 SAST (DST OFF)
+- Platform: [Pine Script / Python / JavaScript / other]
+
+Include:
+1. Function to calculate DST transition dates
+2. Function to check if DST is currently active
+3. Variables for session start/end times based on DST status
+Platform-Specific Prompt (Pine Script)
+text
+
+Write Pine Script v6 code that:
+
+1. Detects if US/UK DST is active by calculating:
+   - Second Sunday of March (DST starts)
+   - First Sunday of November (DST ends)
+
+2. Sets these session times in SAST (South Africa, UTC+2):
+   
+   DST ON (March-November):
+   - London: 09:00 - 13:00
+   - New York: 15:00 - 19:00
+   
+   DST OFF (November-March):
+   - London: 10:00 - 14:00
+   - New York: 16:00 - 20:00
+
+3. Draws vertical lines at session open/close
+4. Applies background color during active sessions
+5. Shows labels with current DST status

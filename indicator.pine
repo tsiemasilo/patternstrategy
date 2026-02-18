@@ -56,34 +56,38 @@ blackCol = color.black
 greenCol = color.green
 redCol   = color.red
 
-// --- DST detection ---
-utcH = hour(time, "UTC")
+// --- DST detection (US DST: 2nd Sunday March to 1st Sunday November) ---
 saH  = hour(time, "Africa/Johannesburg")
 saM  = minute(time, "Africa/Johannesburg")
 prevSaH = hour(time[1], "Africa/Johannesburg")
 
-// US DST: second Sunday March to first Sunday November
-mUTC   = month(time, "UTC")
-dUTC   = dayofmonth(time, "UTC")
-dowUTC = dayofweek(time, "UTC")
-isUsDst = (mUTC > 3 and mUTC < 11) or (mUTC == 3 and dUTC - dowUTC >= 7) or (mUTC == 11 and dUTC - dowUTC < 0)
+mSA    = month(time, "Africa/Johannesburg")
+dSA    = dayofmonth(time, "Africa/Johannesburg")
+dowSA  = dayofweek(time, "Africa/Johannesburg")
 
-// UK DST: last Sunday March to last Sunday October
-isUkDst = (mUTC > 3 and mUTC < 10) or (mUTC == 3 and dUTC > 24 and dowUTC == 1 and utcH >= 1) or (mUTC == 3 and dUTC - dowUTC >= 25) or (mUTC == 10 and dUTC - dowUTC < 25)
+// dayofweek: 1=Sunday. Find date of most recent Sunday
+daysSinceSun = dowSA == 1 ? 0 : dowSA - 1
+prevSunDay   = dSA - daysSinceSun
 
-// London session: 9:00-13:00 SAST when UK DST, 10:00-14:00 SAST when not
-lonStart = isUkDst ? 9  : 10
-lonEnd   = isUkDst ? 13 : 14
+// US DST ON: 2nd Sunday March (prevSunDay >= 8) to 1st Sunday November (prevSunDay < 1)
+isDstOn = (mSA > 3 and mSA < 11) or (mSA == 3 and prevSunDay >= 8) or (mSA == 11 and prevSunDay < 1)
+
+// London session: 09:00-13:00 SAST (DST ON), 10:00-14:00 SAST (DST OFF)
+lonStart = isDstOn ? 9  : 10
+lonEnd   = isDstOn ? 13 : 14
 inLondon = saH >= lonStart and saH < lonEnd
 
-// NY session: 15:00-20:00 SAST when US DST, 16:00-21:00 SAST when not
-nyStart = isUsDst ? 15 : 16
-nyEnd   = isUsDst ? 20 : 21
+// NY session: 15:00-19:00 SAST (DST ON), 16:00-20:00 SAST (DST OFF)
+nyStart = isDstOn ? 15 : 16
+nyEnd   = isDstOn ? 19 : 20
 inNY    = saH >= nyStart and saH < nyEnd
 
-// --- Daily open line (vertical) ---
-isDailyOpen = not na(prevSaH) and saH < prevSaH
-if isDailyOpen and is5
+// --- Daily forex open line (vertical) ---
+// DST ON: 23:00 SAST (previous day), DST OFF: 00:00 SAST
+dailyOpenH = isDstOn ? 23 : 0
+dailyOpenM = 0
+isDailyOpen = is5 and saH == dailyOpenH and saM == dailyOpenM and (na(time[1]) or hour(time[1], "Africa/Johannesburg") != dailyOpenH or minute(time[1], "Africa/Johannesburg") != dailyOpenM)
+if isDailyOpen
     line.new(bar_index, low - syminfo.mintick * 500, bar_index, high + syminfo.mintick * 500, xloc.bar_index, extend.both, color.new(color.white, 30), line.style_dotted, 1)
 
 // --- Session background markers ---
