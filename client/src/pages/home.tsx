@@ -53,6 +53,16 @@ var int    p3EndBar  = na
 var int    curHBar   = na
 var int    curLBar   = na
 
+var float  prevDayH   = na
+var float  prevDayL   = na
+var float  curDayH    = na
+var float  curDayL    = na
+var int    curDayStartBar = na
+var line   pdHighLine  = na
+var line   pdLowLine   = na
+var label  pdHighLabel = na
+var label  pdLowLabel  = na
+
 grayCol  = color.gray
 blackCol = color.black
 greenCol = color.green
@@ -100,6 +110,43 @@ dailyOpenM = 0
 isDailyOpen = is5 and saH == dailyOpenH and saM == dailyOpenM and (na(time[1]) or hour(time[1], "Africa/Johannesburg") != dailyOpenH or minute(time[1], "Africa/Johannesburg") != dailyOpenM)
 if isDailyOpen
     line.new(bar_index, low - syminfo.mintick * 500, bar_index, high + syminfo.mintick * 500, xloc.bar_index, extend.both, color.new(color.white, 30), line.style_dotted, 1)
+
+// --- Previous day high/low trendlines ---
+if isDailyOpen
+    if not na(curDayH) and not na(curDayL)
+        prevDayH := curDayH
+        prevDayL := curDayL
+
+    curDayH := high
+    curDayL := low
+    curDayStartBar := bar_index
+
+    if not na(prevDayH)
+        if not na(pdHighLine)
+            line.delete(pdHighLine)
+        if not na(pdHighLabel)
+            label.delete(pdHighLabel)
+        pdHighLine := line.new(curDayStartBar, prevDayH, bar_index + 500, prevDayH, xloc.bar_index, extend.none, color.yellow, line.style_dashed, 3)
+        pdHighLabel := label.new(curDayStartBar, prevDayH, "Previous Day High", xloc.bar_index, yloc.price, color.new(color.yellow, 80), label.style_label_down, color.yellow, size.small)
+
+    if not na(prevDayL)
+        if not na(pdLowLine)
+            line.delete(pdLowLine)
+        if not na(pdLowLabel)
+            label.delete(pdLowLabel)
+        pdLowLine := line.new(curDayStartBar, prevDayL, bar_index + 500, prevDayL, xloc.bar_index, extend.none, color.yellow, line.style_dashed, 3)
+        pdLowLabel := label.new(curDayStartBar, prevDayL, "Previous Day Low", xloc.bar_index, yloc.price, color.new(color.yellow, 80), label.style_label_up, color.yellow, size.small)
+
+if not na(curDayH)
+    if high > curDayH
+        curDayH := high
+    if low < curDayL
+        curDayL := low
+
+if not na(pdHighLine)
+    line.set_x2(pdHighLine, bar_index + 50)
+if not na(pdLowLine)
+    line.set_x2(pdLowLine, bar_index + 50)
 
 // --- Session marker vertical lines (1 hour into each session) ---
 lonMarkerH = isDstOn ? 10 : 11
