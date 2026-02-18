@@ -83,13 +83,10 @@ nyStart = isUsDst ? 15 : 16
 nyEnd   = isUsDst ? 20 : 21
 inNY    = saH >= nyStart and saH < nyEnd
 
-// --- Daily open line ---
-var line dailyOpenLine = na
+// --- Daily open line (vertical) ---
 isDailyOpen = not na(prevSaH) and saH < prevSaH
 if isDailyOpen and is5
-    if not na(dailyOpenLine)
-        line.delete(dailyOpenLine)
-    dailyOpenLine := line.new(bar_index, open, bar_index + 200, open, xloc.bar_index, extend.none, color.new(color.white, 30), line.style_dotted, 1)
+    line.new(bar_index, low - syminfo.mintick * 500, bar_index, high + syminfo.mintick * 500, xloc.bar_index, extend.both, color.new(color.white, 30), line.style_dotted, 1)
 
 // --- Session background markers ---
 lonCol = inLondon and is5 ? color.new(color.red, 92)    : na
