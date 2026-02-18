@@ -489,8 +489,6 @@ if is5 and barstate.isconfirmed
             // Bullish break: wick above p0H
             if high > p0H
 
-                label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
-
                 if isBear
                     trend  := 1
                     p1H    := high
@@ -649,8 +647,6 @@ if is5 and barstate.isconfirmed
 
             // ===== Bullish trend: break above active high =====
             if trend == 1 and high > p2H
-
-                label.new(bar_index, low, "BUY", xloc.bar_index, yloc.price, color.new(greenCol, 0), label.style_label_up, color.white, size.normal)
 
                 if isBear
                     p2H    := high
