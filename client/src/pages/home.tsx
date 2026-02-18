@@ -5,6 +5,7 @@ indicator("P0 + P1 + P2 Detection", overlay=true, max_lines_count=500, max_label
 
 hollowW = input.int(3, "Hollow Width", minval=1, maxval=5)
 trendLen = input.int(10, "Trendline Length (bars)", minval=3, maxval=50)
+showPrevDayHL = input.bool(true, "Show Previous Day High/Low")
 
 is5 = timeframe.period == "5"
 
@@ -53,15 +54,23 @@ var int    p3EndBar  = na
 var int    curHBar   = na
 var int    curLBar   = na
 
-var float  prevDayH   = na
-var float  prevDayL   = na
 var float  curDayH    = na
 var float  curDayL    = na
 var int    curDayStartBar = na
+var dailyHighs = array.new_float(0)
+var dailyLows  = array.new_float(0)
+var int    pdHighIdx   = -1
+var int    pdLowIdx    = -1
 var line   pdHighLine  = na
 var line   pdLowLine   = na
 var label  pdHighLabel = na
 var label  pdLowLabel  = na
+var line   bosHighLine = na
+var line   bosLowLine  = na
+var label  bosHighLabel = na
+var label  bosLowLabel  = na
+var bool   pdHighBroken = false
+var bool   pdLowBroken  = false
 
 grayCol  = color.gray
 blackCol = color.black
@@ -111,18 +120,37 @@ isDailyOpen = is5 and saH == dailyOpenH and saM == dailyOpenM and (na(time[1]) o
 if isDailyOpen
     line.new(bar_index, low - syminfo.mintick * 500, bar_index, high + syminfo.mintick * 500, xloc.bar_index, extend.both, color.new(color.white, 30), line.style_dotted, 1)
 
-// --- Previous day high/low trendlines ---
+// --- Previous day high/low trendlines with BOS ---
 curDay = dayofweek(time, "Africa/Johannesburg")
 prevBarDay = dayofweek(time[1], "Africa/Johannesburg")
 isNewDay = not na(time[1]) and curDay != prevBarDay
 
 if isNewDay
     if not na(curDayH) and not na(curDayL)
-        prevDayH := curDayH
-        prevDayL := curDayL
+        array.unshift(dailyHighs, curDayH)
+        array.unshift(dailyLows, curDayL)
+        if array.size(dailyHighs) > 20
+            array.pop(dailyHighs)
+            array.pop(dailyLows)
     curDayH := high
     curDayL := low
     curDayStartBar := bar_index
+    pdHighIdx := 0
+    pdLowIdx  := 0
+    pdHighBroken := false
+    pdLowBroken  := false
+    if not na(bosHighLine)
+        line.delete(bosHighLine)
+    if not na(bosHighLabel)
+        label.delete(bosHighLabel)
+    if not na(bosLowLine)
+        line.delete(bosLowLine)
+    if not na(bosLowLabel)
+        label.delete(bosLowLabel)
+    bosHighLine  := na
+    bosHighLabel := na
+    bosLowLine   := na
+    bosLowLabel  := na
 else
     if na(curDayH)
         curDayH := high
@@ -134,21 +162,84 @@ else
         if low < curDayL
             curDayL := low
 
-if not na(prevDayH) and not na(curDayStartBar)
+if showPrevDayHL and array.size(dailyHighs) > 0 and not na(curDayStartBar)
+    activeHighIdx = math.min(pdHighIdx, array.size(dailyHighs) - 1)
+    activeLowIdx  = math.min(pdLowIdx, array.size(dailyLows) - 1)
+
+    if activeHighIdx >= 0
+        activeH = array.get(dailyHighs, activeHighIdx)
+        if high > activeH and not pdHighBroken
+            pdHighBroken := true
+            if not na(bosHighLine)
+                line.delete(bosHighLine)
+            if not na(bosHighLabel)
+                label.delete(bosHighLabel)
+            bosHighLine  := line.new(curDayStartBar, activeH, bar_index, activeH, xloc.bar_index, extend.none, color.orange, line.style_dashed, 2)
+            bosHighLabel := label.new(bar_index, activeH, "BOS", xloc.bar_index, yloc.price, color.new(color.orange, 80), label.style_label_down, color.orange, size.small)
+            pdHighIdx := activeHighIdx + 1
+            pdHighBroken := false
+
+    if activeLowIdx >= 0
+        activeL = array.get(dailyLows, activeLowIdx)
+        if low < activeL and not pdLowBroken
+            pdLowBroken := true
+            if not na(bosLowLine)
+                line.delete(bosLowLine)
+            if not na(bosLowLabel)
+                label.delete(bosLowLabel)
+            bosLowLine  := line.new(curDayStartBar, activeL, bar_index, activeL, xloc.bar_index, extend.none, color.orange, line.style_dashed, 2)
+            bosLowLabel := label.new(bar_index, activeL, "BOS", xloc.bar_index, yloc.price, color.new(color.orange, 80), label.style_label_up, color.orange, size.small)
+            pdLowIdx := activeLowIdx + 1
+            pdLowBroken := false
+
+    curHighIdx = math.min(pdHighIdx, array.size(dailyHighs) - 1)
+    curLowIdx  = math.min(pdLowIdx, array.size(dailyLows) - 1)
+
+    if curHighIdx >= 0
+        curPdH = array.get(dailyHighs, curHighIdx)
+        if not na(pdHighLine)
+            line.delete(pdHighLine)
+        if not na(pdHighLabel)
+            label.delete(pdHighLabel)
+        pdHighLine  := line.new(curDayStartBar, curPdH, bar_index + 50, curPdH, xloc.bar_index, extend.none, color.yellow, line.style_dashed, 3)
+        pdHighLabel := label.new(curDayStartBar, curPdH, "Previous Day High", xloc.bar_index, yloc.price, color.new(color.yellow, 80), label.style_label_down, color.yellow, size.small)
+    else
+        if not na(pdHighLine)
+            line.delete(pdHighLine)
+        if not na(pdHighLabel)
+            label.delete(pdHighLabel)
+
+    if curLowIdx >= 0
+        curPdL = array.get(dailyLows, curLowIdx)
+        if not na(pdLowLine)
+            line.delete(pdLowLine)
+        if not na(pdLowLabel)
+            label.delete(pdLowLabel)
+        pdLowLine  := line.new(curDayStartBar, curPdL, bar_index + 50, curPdL, xloc.bar_index, extend.none, color.yellow, line.style_dashed, 3)
+        pdLowLabel := label.new(curDayStartBar, curPdL, "Previous Day Low", xloc.bar_index, yloc.price, color.new(color.yellow, 80), label.style_label_up, color.yellow, size.small)
+    else
+        if not na(pdLowLine)
+            line.delete(pdLowLine)
+        if not na(pdLowLabel)
+            label.delete(pdLowLabel)
+
+if not showPrevDayHL
     if not na(pdHighLine)
         line.delete(pdHighLine)
     if not na(pdHighLabel)
         label.delete(pdHighLabel)
-    pdHighLine := line.new(curDayStartBar, prevDayH, bar_index + 50, prevDayH, xloc.bar_index, extend.none, color.yellow, line.style_dashed, 3)
-    pdHighLabel := label.new(curDayStartBar, prevDayH, "Previous Day High", xloc.bar_index, yloc.price, color.new(color.yellow, 80), label.style_label_down, color.yellow, size.small)
-
-if not na(prevDayL) and not na(curDayStartBar)
     if not na(pdLowLine)
         line.delete(pdLowLine)
     if not na(pdLowLabel)
         label.delete(pdLowLabel)
-    pdLowLine := line.new(curDayStartBar, prevDayL, bar_index + 50, prevDayL, xloc.bar_index, extend.none, color.yellow, line.style_dashed, 3)
-    pdLowLabel := label.new(curDayStartBar, prevDayL, "Previous Day Low", xloc.bar_index, yloc.price, color.new(color.yellow, 80), label.style_label_up, color.yellow, size.small)
+    if not na(bosHighLine)
+        line.delete(bosHighLine)
+    if not na(bosHighLabel)
+        label.delete(bosHighLabel)
+    if not na(bosLowLine)
+        line.delete(bosLowLine)
+    if not na(bosLowLabel)
+        label.delete(bosLowLabel)
 
 // --- Session marker vertical lines (1 hour into each session) ---
 lonMarkerH = isDstOn ? 10 : 11
