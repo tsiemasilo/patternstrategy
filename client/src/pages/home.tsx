@@ -165,6 +165,8 @@ if is5 and barstate.isconfirmed
         if trend == 1 and low < p0L
             p0Broke := true
 
+            label.new(bar_index, high, "SELL", xloc.bar_index, yloc.price, color.new(redCol, 0), label.style_label_down, color.white, size.normal)
+
             trend := -1
             p1H   := activeH
             p1L   := low
@@ -270,6 +272,8 @@ if is5 and barstate.isconfirmed
 
         if trend == 1 and low < actL
             p3Broke := true
+
+            label.new(bar_index, high, "SELL", xloc.bar_index, yloc.price, color.new(redCol, 0), label.style_label_down, color.white, size.normal)
 
             trend := -1
             p1H   := actH
@@ -864,6 +868,8 @@ if is5 and barstate.isconfirmed
 
             // ===== Bearish trend: break below P2 low =====
             else if trend == -1 and low < p2L
+
+                label.new(bar_index, high, "SELL", xloc.bar_index, yloc.price, color.new(redCol, 0), label.style_label_down, color.white, size.normal)
 
                 float scanHigh = high
                 int scanHighBar = bar_index
