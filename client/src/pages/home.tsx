@@ -108,8 +108,8 @@ if is5 and barstate.isconfirmed
     bool p0Broke = false
     if p0Active and (phase == 1 or phase == 2 or phase == 3) and trend != 0
 
-        float activeH = phase == 3 ? p3H : phase == 2 ? p2H : p1H
-        float activeL = phase == 3 ? p3L : phase == 2 ? p2L : p1L
+        float activeH = phase == 3 and not na(p3H) ? p3H : phase >= 2 ? p2H : p1H
+        float activeL = phase == 3 and not na(p3L) ? p3L : phase >= 2 ? p2L : p1L
 
         // Bullish trend, price breaks P0 low -> switch to bearish
         if trend == 1 and low < p0L
@@ -213,8 +213,8 @@ if is5 and barstate.isconfirmed
     bool p3Broke = false
     if not p0Active and not p0Broke and trend != 0
 
-        float actH = phase == 3 or phase == 4 ? p3H : phase == 2 ? p2H : p1H
-        float actL = phase == 3 or phase == 4 ? p3L : phase == 2 ? p2L : p1L
+        float actH = (phase == 3 or phase == 4) and not na(p3H) ? p3H : phase >= 2 ? p2H : p1H
+        float actL = (phase == 3 or phase == 4) and not na(p3L) ? p3L : phase >= 2 ? p2L : p1L
 
         if trend == 1 and low < actL
             p3Broke := true
