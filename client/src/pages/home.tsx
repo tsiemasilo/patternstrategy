@@ -235,50 +235,6 @@ if is5 and barstate.isconfirmed
 
                 phase := 1
 
-        else if trend == 1 and high > actH and phase == 4
-            p3Broke := true
-
-            p1H   := high
-            p1L   := p3L
-            curHBar := bar_index
-            p1MomBar := na
-            p2H   := na
-            p2L   := na
-            p2Mom := false
-            p2MomBar := na
-            p2EndBar := na
-            p3H   := na
-            p3L   := na
-            p3Mom := false
-            p3MomBar := na
-
-            if not na(p1LineH)
-                line.delete(p1LineH)
-            if not na(p1LineL)
-                line.delete(p1LineL)
-
-            if isBull
-                p1Mom := true
-                drawHollow(bar_index, open, high, low, close, greenCol)
-
-                p1LineH := line.new(curHBar, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, greenCol, line.style_solid, 1)
-                p1LineL := line.new(curLBar, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
-
-                phase := 1
-
-            else if isBear
-                p1Mom := false
-                drawHollow(bar_index, open, high, low, close, redCol)
-
-                p1LineH := line.new(curHBar, p1H, bar_index + trendLen, p1H, xloc.bar_index, extend.none, greenCol, line.style_solid, 1)
-                p1LineL := line.new(curLBar, p1L, bar_index + trendLen, p1L, xloc.bar_index, extend.none, redCol, line.style_solid, 1)
-
-                label.new(bar_index, p1L, "P1 PULL\\nH:" + str.tostring(p1H, "#.#####") + "\\nL:" + str.tostring(p1L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_up, color.white, size.small)
-
-                p2H   := p1H
-                p2L   := p1L
-                phase := 2
-
         else if trend == -1 and high > actH
             p3Broke := true
 
