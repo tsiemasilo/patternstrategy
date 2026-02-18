@@ -324,9 +324,10 @@ if is5 and barstate.isconfirmed
 
         // --- Momentum continuation (check first) ---
         if trend == 1 and p1Mom
-            if isBull and high > p1H
-                p1H := high
-                curHBar := bar_index
+            if isBull
+                if high > p1H
+                    p1H := high
+                    curHBar := bar_index
                 p1MomBar := bar_index
                 drawHollow(bar_index, open, high, low, close, greenCol)
 
@@ -348,9 +349,10 @@ if is5 and barstate.isconfirmed
                 handled := true
 
         if not handled and trend == -1 and p1Mom
-            if isBear and low < p1L
-                p1L := low
-                curLBar := bar_index
+            if isBear
+                if low < p1L
+                    p1L := low
+                    curLBar := bar_index
                 p1MomBar := bar_index
                 drawHollow(bar_index, open, high, low, close, redCol)
 
@@ -451,9 +453,10 @@ if is5 and barstate.isconfirmed
 
         // --- P2 Momentum continuation (check first) ---
         if trend == 1 and p2Mom
-            if isBull and high > p2H
-                p2H := high
-                curHBar := bar_index
+            if isBull
+                if high > p2H
+                    p2H := high
+                    curHBar := bar_index
                 p2MomBar := bar_index
                 drawHollow(bar_index, open, high, low, close, greenCol)
 
@@ -478,9 +481,10 @@ if is5 and barstate.isconfirmed
                     line.set_color(p0LineL, grayCol)
 
         if not p2Handled and trend == -1 and p2Mom
-            if isBear and low < p2L
-                p2L := low
-                curLBar := bar_index
+            if isBear
+                if low < p2L
+                    p2L := low
+                    curLBar := bar_index
                 p2MomBar := bar_index
                 drawHollow(bar_index, open, high, low, close, redCol)
 
