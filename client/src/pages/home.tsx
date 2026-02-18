@@ -31,6 +31,7 @@ var float  p0H       = na
 var float  p0L       = na
 var line   p0LineH   = na
 var line   p0LineL   = na
+var bool   p0Active  = true
 var float  p1H       = na
 var float  p1L       = na
 var bool   p1Mom     = false
@@ -72,6 +73,7 @@ if isNewWeek
     p0L      := na
     p0LineH  := na
     p0LineL  := na
+    p0Active := true
     p1H      := na
     p1L      := na
     p1Mom    := false
@@ -96,10 +98,10 @@ if is5 and barstate.isconfirmed
 
     // ===== P0 BREAK CHECK: trend reversal during P1/P2 =====
     bool p0Broke = false
-    if (phase == 1 or phase == 2) and trend != 0
+    if p0Active and (phase == 1 or phase == 2 or phase == 3) and trend != 0
 
-        float activeH = phase == 2 ? p2H : p1H
-        float activeL = phase == 2 ? p2L : p1L
+        float activeH = phase == 3 ? p3H : phase == 2 ? p2H : p1H
+        float activeL = phase == 3 ? p3L : phase == 2 ? p2L : p1L
 
         // Bullish trend, price breaks P0 low -> switch to bearish
         if trend == 1 and low < p0L
@@ -376,6 +378,7 @@ if is5 and barstate.isconfirmed
                 label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2H, "P2 HIGH\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(greenCol, 10), label.style_label_down, color.white, size.small)
                 p2EndBar := not na(p2MomBar) ? p2MomBar : bar_index - 1
                 phase := 3
+                p0Active := false
                 if not na(p0LineH)
                     line.set_color(p0LineH, grayCol)
                 if not na(p0LineL)
@@ -402,6 +405,7 @@ if is5 and barstate.isconfirmed
                 label.new(not na(p2MomBar) ? p2MomBar : bar_index - 1, p2L, "P2 LOW\\nH:" + str.tostring(p2H, "#.#####") + "\\nL:" + str.tostring(p2L, "#.#####"), xloc.bar_index, yloc.price, color.new(redCol, 10), label.style_label_up, color.white, size.small)
                 p2EndBar := not na(p2MomBar) ? p2MomBar : bar_index - 1
                 phase := 3
+                p0Active := false
                 if not na(p0LineH)
                     line.set_color(p0LineH, grayCol)
                 if not na(p0LineL)
@@ -432,6 +436,7 @@ if is5 and barstate.isconfirmed
 
                     p2EndBar := bar_index
                     phase := 3
+                    p0Active := false
                     if not na(p0LineH)
                         line.set_color(p0LineH, grayCol)
                     if not na(p0LineL)
@@ -474,6 +479,7 @@ if is5 and barstate.isconfirmed
 
                     p2EndBar := bar_index
                     phase := 3
+                    p0Active := false
                     if not na(p0LineH)
                         line.set_color(p0LineH, grayCol)
                     if not na(p0LineL)
