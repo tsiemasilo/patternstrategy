@@ -98,9 +98,9 @@ nyMarkerH  = isDstOn ? 16 : 17
 isLonMarker = is5 and saH == lonMarkerH and saM == 0 and (na(time[1]) or hour(time[1], "Africa/Johannesburg") != lonMarkerH or minute(time[1], "Africa/Johannesburg") != 0)
 isNyMarker  = is5 and saH == nyMarkerH and saM == 0 and (na(time[1]) or hour(time[1], "Africa/Johannesburg") != nyMarkerH or minute(time[1], "Africa/Johannesburg") != 0)
 if isLonMarker
-    line.new(bar_index, low - syminfo.mintick * 500, bar_index, high + syminfo.mintick * 500, xloc.bar_index, extend.both, color.new(color.red, 30), line.style_dotted, 1)
+    line.new(bar_index, low - syminfo.mintick * 500, bar_index, high + syminfo.mintick * 500, xloc.bar_index, extend.both, color.new(color.maroon, 30), line.style_dashed, 2)
 if isNyMarker
-    line.new(bar_index, low - syminfo.mintick * 500, bar_index, high + syminfo.mintick * 500, xloc.bar_index, extend.both, color.new(color.yellow, 30), line.style_dotted, 1)
+    line.new(bar_index, low - syminfo.mintick * 500, bar_index, high + syminfo.mintick * 500, xloc.bar_index, extend.both, color.new(#B8860B, 30), line.style_dashed, 2)
 
 // --- Session background markers ---
 lonCol = inLondon and is5 ? color.new(color.red, 92)    : na
